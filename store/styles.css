@@ -234,7 +234,7 @@ button { background: none; border: none; color: inherit; cursor: pointer; }
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
-  padding: 20px 0;
+  padding: 58px 0 24px;
   z-index: 150;
   background: #000;
 }
