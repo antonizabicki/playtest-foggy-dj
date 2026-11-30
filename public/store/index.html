@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#030303">
+  <title>FoGGy // STORE</title>
+  <meta name="description" content="Oficjalny sklep FoGGy — Drop 01: Driven By Bass Tee (280 GSM). Limitowana kolekcja #BALCONYBOY.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 546 381'%3E%3Cpath fill='%23feed01' d='M0,108.86l54.6,54.43H0v217.71h54.6v-217.71l54.6,54.43h109.29v-54.43H54.6V54.43h436.8v108.86h-163.89v54.43h109.29l54.6-54.43v217.71h54.6v-217.71h-54.6l54.6-54.43v-54.43L491.4,0H54.6L0,54.43v54.43Z'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/store/styles.css">
+</head>
+<body id="top">
+
+  <!-- Custom Cursor (foggy.dj) -->
+  <div id="custom-cursor" class="custom-cursor" aria-hidden="true">
+    <div class="cursor-corner tl"></div><div class="cursor-corner tr"></div>
+    <div class="cursor-corner bl"></div><div class="cursor-corner br"></div>
+    <div class="cursor-label"></div>
+  </div>
+
+  <!-- Persistent HUD Navigation (foggy.dj style) -->
+  <header class="hud-nav" role="banner">
+    <div class="hud-left">
+      <a href="#top" class="small-logo" aria-label="FoGGy Store">
+        <svg viewBox="0 0 546 381" aria-hidden="true">
+          <path d="M0,108.86l54.6,54.43H0v217.71h54.6v-217.71l54.6,54.43h109.29v-54.43H54.6V54.43h436.8v108.86h-163.89v54.43h109.29l54.6-54.43v217.71h54.6v-217.71h-54.6l54.6-54.43v-54.43L491.4,0H54.6L0,54.43v54.43Z"/>
+        </svg>
+      </a>
+
+      <nav class="hud-center-links" aria-label="Nawigacja">
+        <a href="#product" data-i18n="nav_product">T-SHIRT</a>
+        <a href="#lookbook" data-i18n="nav_lookbook">LOOKBOOK</a>
+        <a href="#collection" data-i18n="nav_collection">KOLEKCJA</a>
+        <button type="button" data-open-info="sizing" data-i18n="nav_sizing">ROZMIARY</button>
+        <a href="https://foggy.dj" target="_blank" rel="noopener">FOGGY.DJ [↗]</a>
+      </nav>
+    </div>
+
+    <div class="hud-right">
+      <div class="inline-switch" role="group" aria-label="Language">
+        <button type="button" data-lang="pl" class="active">PL</button>
+        <span>/</span>
+        <button type="button" data-lang="en">EN</button>
+      </div>
+
+      <div class="inline-switch" role="group" aria-label="Currency">
+        <button type="button" data-currency="PLN" class="active">PLN</button>
+        <span>/</span>
+        <button type="button" data-currency="EUR">EUR</button>
+      </div>
+
+      <button type="button" class="hud-cart-btn" id="open-order-btn">
+        <span data-i18n="nav_order">ZAMÓWIENIE</span>
+        <span>[<span id="hud-count">0</span>]</span>
+      </button>
+
+      <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Menu">☰</button>
+    </div>
+  </header>
+
+  <!-- Mobile Nav -->
+  <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile navigation">
+    <a href="#product"><span data-i18n="nav_product">T-SHIRT</span><span>[01]</span></a>
+    <a href="#lookbook"><span data-i18n="nav_lookbook">LOOKBOOK</span><span>[02]</span></a>
+    <a href="#collection"><span data-i18n="nav_collection">KOLEKCJA</span><span>[03]</span></a>
+    <button type="button" data-open-info="sizing"><span data-i18n="nav_sizing">ROZMIARY</span><span>[+]</span></button>
+    <a href="https://foggy.dj" target="_blank" rel="noopener"><span>FOGGY.DJ</span><span>[↗]</span></a>
+  </nav>
+
+  <!-- Right Telemetry Strip (exact foggy.dj) -->
+  <aside class="side-data" aria-hidden="true">
+    <div class="crosshair" style="top: 20px;"></div>
+    <div class="vertical-text">FOGGY STORE // DROP 01 // ACTIVE</div>
+    <div class="vertical-text" style="color: var(--yellow);">FOGGY</div>
+  </aside>
+
+  <main>
+    <!-- ── BIG HERO: FOGGY // STORE ────────────────────────────────────── -->
+    <section class="store-hero" data-cursor="cursor-default" aria-label="FoGGy Store Hero">
+      <div class="crosshair" style="top: 16%; right: 8%;"></div>
+      <div class="crosshair" style="bottom: 18%; left: 4%;"></div>
+
+      <div class="hero-top-meta">
+        <div>#BALCONYBOY_PROTOCOL // <span class="hl" data-i18n="hero_edition">OFICJALNY SKLEP MARKI</span></div>
+        <div class="hero-live-pill">
+          <span class="status-dot"></span>
+          <span data-i18n="hero_pill">DROP 01 AKTYWNY — WYSYŁKA 24H</span>
+        </div>
+      </div>
+
+      <div class="hero-center">
+        <div class="hero-logo-wrap">
+          <svg viewBox="0 0 1000.13 346.13" aria-label="FoGGy">
+            <polygon points="76.92 153.99 153.91 153.99 153.91 115.53 38.46 115.53 76.92 153.99"/>
+            <polygon points="192.3 38.61 192.3 .15 38.46 .15 0 38.61 0 77.07 38.46 115.53 38.46 38.61 192.3 38.61"/>
+            <rect y="115.53" width="38.46" height="153.84"/>
+            <path d="M211.6,77.4l-38.46,38.46v115.38l38.46,38.46h115.38l38.46-38.46v-115.38l-38.46-38.46h-115.38ZM326.98,231.25h-115.38v-115.38h115.38v115.38Z"/>
+            <polygon points="461.59 115.38 461.59 153.84 538.52 153.84 500.06 115.38 461.59 115.38"/>
+            <polygon points="423.13 0 384.67 38.46 384.67 230.77 423.13 269.23 538.52 269.23 576.98 230.77 576.98 192.3 538.52 153.84 538.52 230.77 423.13 230.77 423.13 38.46 538.52 38.46 538.52 76.92 576.98 76.92 576.98 38.46 538.52 0 423.13 0"/>
+            <polygon points="634.67 0 596.21 38.46 596.21 230.77 634.67 269.23 750.05 269.23 788.51 230.77 788.51 192.3 750.05 153.84 750.05 230.77 634.67 230.77 634.67 38.46 750.05 38.46 750.05 76.92 788.51 76.92 788.51 38.46 750.05 0 634.67 0"/>
+            <polygon points="673.13 115.38 673.13 153.84 750.05 153.84 711.59 115.38 673.13 115.38"/>
+            <rect x="961.67" y="76.9" width="38.46" height="192.3"/>
+            <polygon points="846.29 230.75 884.75 269.21 961.67 269.21 923.21 230.75 846.29 230.75"/>
+            <polygon points="807.83 307.67 807.83 346.13 961.67 346.13 1000.13 307.67 961.67 269.21 961.67 307.67 807.83 307.67"/>
+            <polygon points="807.83 76.9 807.83 192.29 846.29 230.75 846.29 76.9 807.83 76.9"/>
+          </svg>
+        </div>
+
+        <div class="hero-headline-row">
+          <div>
+            <h1 class="hero-store-title matrix-text" data-value="FOGGY STORE">FOGGY STORE</h1>
+            <p class="hero-store-sub" data-i18n="hero_sub">
+              Oficjalna linia odzieżowa FoGGy. Drop 01 otwiera ciężki T-shirt 280 GSM uszyty w Polsce — kolejne elementy kolekcji #BALCONYBOY już wkrótce.
+            </p>
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <a href="#product" class="btn-yellow" data-i18n="hero_cta_main">KUP T-SHIRT DROP 01 [↓]</a>
+          <a href="#collection" class="btn-ghost" data-i18n="hero_cta_sec">ZOBACZ KOLEKCJĘ [04]</a>
+        </div>
+      </div>
+
+      <div class="hero-bottom-strip">
+        <div class="hero-metric">
+          <span class="k" data-i18n="hm1_k">AKTUALNY DROP</span>
+          <span class="v"><span>DROP 01</span> // T-SHIRT 280 GSM</span>
+        </div>
+        <div class="hero-metric">
+          <span class="k" data-i18n="hm2_k">WYSYŁKA</span>
+          <span class="v" data-i18n="hm2_v">24H Z WARSZAWY (PL &amp; UE)</span>
+        </div>
+        <div class="hero-metric">
+          <span class="k" data-i18n="hm3_k">DARMOWA DOSTAWA</span>
+          <span class="v" id="hero-free-ship">OD 350 PLN</span>
+        </div>
+        <div class="hero-metric">
+          <span class="k" data-i18n="hm4_k">KOLEJNE POZYCJE</span>
+          <span class="v" data-i18n="hm4_v"><span>WKRÓTCE WIĘCEJ</span> // 2026</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 01. PRODUCT SECTION — T-SHIRT + MULTI-PHOTO CAROUSEL ────────── -->
+    <section id="product" class="store-section" data-cursor="cursor-scan" aria-label="Driven By Bass Tee">
+      <div class="section-inner">
+        <div class="section-header">
+          <div class="section-header-left">
+            <div class="section-id">01.</div>
+            <h2 class="section-title matrix-text" data-value="DROP 01 // T-SHIRT" data-i18n="sec1_title">DROP 01 // T-SHIRT</h2>
+          </div>
+          <div class="section-sub-meta" data-i18n="sec1_meta">5 UJĘĆ W GALERII // WYBIERZ ROZMIAR</div>
+        </div>
+
+        <div class="pdp-layout">
+          <!-- Left: Multi-Photo Placeholder Carousel -->
+          <div class="carousel-column">
+            <div class="carousel-viewport">
+              <div class="corner tl"></div>
+              <div class="corner tr"></div>
+              <div class="corner bl"></div>
+              <div class="corner br"></div>
+
+              <div class="carousel-track-wrap" id="pdp-carousel-wrap">
+                <div class="carousel-track" id="pdp-carousel-track"></div>
+              </div>
+
+              <div class="carousel-controls">
+                <div class="carousel-counter" id="pdp-carousel-counter"><strong>01</strong> / 05</div>
+                <div class="carousel-arrows">
+                  <button type="button" class="carousel-btn" id="pdp-prev" aria-label="Poprzednie zdjęcie">←</button>
+                  <button type="button" class="carousel-btn" id="pdp-next" aria-label="Następne zdjęcie">→</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="carousel-thumbs" id="pdp-carousel-thumbs"></div>
+          </div>
+
+          <!-- Right: Purchase Column -->
+          <div class="pdp-info">
+            <div class="pdp-breadcrumb">
+              <span>FG-001 // DROP 01</span>
+              <span class="pdp-stock"><span class="status-dot"></span><span data-i18n="in_stock">DOSTĘPNY</span></span>
+            </div>
+
+            <div>
+              <h3 class="pdp-title">DRIVEN BY BASS TEE</h3>
+              <div class="pdp-price-bar">
+                <div class="pdp-price" id="pdp-price">179 PLN</div>
+                <span class="pdp-tax-note" data-i18n="tax_note">Zawiera VAT · Wysyłka w 24h</span>
+              </div>
+            </div>
+
+            <p class="pdp-desc" data-i18n="pdp_desc">
+              Ciężki T-shirt o kroju boxy z 100% bawełny czesanej o gramaturze 280 GSM. Gruby ściągacz pod szyją, obniżona linia ramion i trwały sitodruk wysokiej gęstości w kolorze #FEED01. Zaprojektowany i uszyty w Polsce.
+            </p>
+
+            <div>
+              <div class="field-head">
+                <span><span data-i18n="size_label">ROZMIAR</span>: <strong id="selected-size-label">L</strong></span>
+                <button type="button" class="link-underline" data-open-info="sizing" data-i18n="size_guide_btn">TABELA ROZMIARÓW [↗]</button>
+              </div>
+              <div class="size-grid" id="size-grid">
+                <button type="button" class="size-btn" data-size="S">S</button>
+                <button type="button" class="size-btn" data-size="M">M</button>
+                <button type="button" class="size-btn active" data-size="L">L</button>
+                <button type="button" class="size-btn" data-size="XL">XL</button>
+              </div>
+            </div>
+
+            <div class="purchase-row">
+              <div class="qty-stepper" aria-label="Ilość">
+                <button type="button" id="qty-minus" aria-label="Zmniejsz ilość">−</button>
+                <span id="qty-val">1</span>
+                <button type="button" id="qty-plus" aria-label="Zwiększ ilość">+</button>
+              </div>
+              <button type="button" class="btn-yellow" id="add-to-cart-btn" data-i18n="btn_add_cart">DODAJ DO KOSZYKA</button>
+            </div>
+
+            <button type="button" class="btn-ghost" id="buy-now-btn" style="width:100%;" data-i18n="btn_buy_now">KUP TERAZ — PRZEJDŹ DO ZAMÓWIENIA [→]</button>
+
+            <div class="trust-list">
+              <div data-i18n="tr_1">InPost Paczkomat 24/7</div>
+              <div data-i18n="tr_2">Darmowa dostawa od 350 PLN</div>
+              <div data-i18n="tr_3">14 dni na zwrot i wymianę</div>
+              <div data-i18n="tr_4">BLIK / Apple Pay / Przelewy24</div>
+            </div>
+
+            <div class="spec-accordion" id="spec-accordion"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 02. LOOKBOOK CAROUSEL (Clean Placeholders) ─────────────────── -->
+    <section id="lookbook" class="store-section" data-cursor="cursor-default" aria-label="Lookbook">
+      <div class="section-inner">
+        <div class="section-header">
+          <div class="section-header-left">
+            <div class="section-id">02.</div>
+            <h2 class="section-title matrix-text" data-value="LOOKBOOK // #BALCONYBOY">LOOKBOOK // #BALCONYBOY</h2>
+          </div>
+          <div class="lookbook-controls-bar">
+            <button type="button" class="carousel-btn" id="lb-prev" aria-label="Poprzedni look">←</button>
+            <button type="button" class="carousel-btn" id="lb-next" aria-label="Następny look">→</button>
+          </div>
+        </div>
+
+        <div class="lookbook-track" id="lookbook-track"></div>
+      </div>
+    </section>
+
+    <!-- ── 03. COLLECTION GRID (T-Shirt + Wkrótce więcej) ─────────────── -->
+    <section id="collection" class="store-section" data-cursor="cursor-warning" aria-label="Kolekcja">
+      <div class="section-inner">
+        <div class="section-header">
+          <div class="section-header-left">
+            <div class="section-id">03.</div>
+            <h2 class="section-title matrix-text" id="col-heading" data-value="KOLEKCJA // WKRÓTCE WIĘCEJ" data-i18n="sec3_title">KOLEKCJA // WKRÓTCE WIĘCEJ</h2>
+          </div>
+          <div class="section-sub-meta" data-i18n="sec3_meta">01 DOSTĘPNY // 03 W PRZYGOTOWANIU</div>
+        </div>
+
+        <div class="collection-grid" id="collection-grid"></div>
+      </div>
+    </section>
+
+    <!-- ── 04. STORE STANDARDS & EARLY ACCESS ─────────────────────────── -->
+    <section id="standards" class="store-section" data-cursor="cursor-scan" aria-label="Standardy sklepu">
+      <div class="section-inner">
+        <div class="section-header">
+          <div class="section-header-left">
+            <div class="section-id">04.</div>
+            <h2 class="section-title matrix-text" id="std-heading" data-value="STANDARDY SKLEPU" data-i18n="sec4_title">STANDARDY SKLEPU</h2>
+          </div>
+          <div class="section-sub-meta">WARSZAWA // PL &amp; EU</div>
+        </div>
+
+        <div class="standards-grid" id="standards-grid"></div>
+
+        <div class="newsletter-box" id="notify-box">
+          <div>
+            <div style="font-size:0.72rem;color:var(--yellow);letter-spacing:2px;text-transform:uppercase;" data-i18n="nl_kicker">EARLY ACCESS // KOLEJNE DROPY</div>
+            <h3 class="nl-title" data-i18n="nl_title">DOWIEDZ SIĘ PIERWSZY O NOWYCH PRODUKTACH</h3>
+            <p class="nl-desc" data-i18n="nl_desc">Zostaw adres e-mail — wyślemy powiadomienie przed premierą kolejnych pozycji i odblokujemy kod rabatowy BALCONY10 (-10%).</p>
+          </div>
+          <div>
+            <form class="nl-form" id="nl-form">
+              <input type="email" id="nl-email" placeholder="twoj@email.com" required aria-label="Adres e-mail">
+              <button type="submit" class="btn-yellow" data-i18n="nl_btn">ZAPISZ SIĘ [→]</button>
+            </form>
+            <div class="nl-msg" id="nl-msg" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Exact foggy.dj Footer -->
+    <footer>
+      <div class="crosshair" style="top: 20px; left: 20px;"></div>
+      <div class="crosshair" style="top: 20px; right: 20px;"></div>
+
+      <h2 class="footer-title">#FROMTHEFOGWERISE</h2>
+
+      <div class="big-links">
+        <a href="https://www.facebook.com/DJ.FoGGy.Official" target="_blank" rel="noopener">FACEBOOK</a>
+        <a href="https://www.instagram.com/foggy_dj" target="_blank" rel="noopener">INSTAGRAM</a>
+        <a href="https://www.youtube.com/@foggy_dj" target="_blank" rel="noopener">YOUTUBE</a>
+        <a href="https://www.tiktok.com/@foggy_dj" target="_blank" rel="noopener">TIKTOK</a>
+        <a href="https://soundcloud.com/foggy_dj" target="_blank" rel="noopener">SOUNDCLOUD</a>
+        <a href="https://open.spotify.com/artist/1AQRJPiVB8j4ZZszn84t9w?si=bMQ1qomXT7-TKURHYIJN6g" target="_blank" rel="noopener">SPOTIFY</a>
+      </div>
+
+      <div class="footer-policy-links">
+        <button type="button" data-open-info="sizing" data-i18n="pol_sizing">TABELA ROZMIARÓW</button>
+        <button type="button" data-open-info="shipping" data-i18n="pol_shipping">DOSTAWA I PŁATNOŚCI</button>
+        <button type="button" data-open-info="returns" data-i18n="pol_returns">ZWROTY I REKLAMACJE</button>
+        <button type="button" data-open-info="terms" data-i18n="pol_terms">REGULAMIN SKLEPU</button>
+      </div>
+
+      <div class="footer-bottom">
+        SECURE COMMS: <a href="mailto:foggydjcontact@gmail.com" class="yellow-link">FOGGYDJCONTACT@GMAIL.COM</a><br>
+        // FOGGY OFFICIAL STORE //<br>
+        <a href="https://witrynaodzera.pl" target="_blank" rel="noopener" class="muted-link">/// © 2026 WITRYNAODZERA™ ///</a>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Global Backdrop -->
+  <div class="backdrop" id="backdrop"></div>
+
+  <!-- ── RIGHT-SIDE ULTRA-LEGIBLE ORDER DRAWER ("ZAMÓWIENIE") ─────────── -->
+  <aside class="order-drawer" id="order-drawer" role="dialog" aria-modal="true" aria-label="Zamówienie">
+    <div class="order-head">
+      <div class="order-head-left">
+        <h2 class="order-head-title" id="order-drawer-title">ZAMÓWIENIE</h2>
+        <div class="order-head-sub" id="order-drawer-sub">Koszyk i finalizacja zakupu</div>
+      </div>
+      <button type="button" class="close-btn" data-close aria-label="Zamknij">✕</button>
+    </div>
+
+    <div class="order-steps" id="order-steps">
+      <button type="button" class="order-step-tab active" data-order-step="cart" id="tab-step-cart">01 // KOSZYK</button>
+      <button type="button" class="order-step-tab" data-order-step="checkout" id="tab-step-checkout">02 // DANE I PŁATNOŚĆ</button>
+    </div>
+
+    <div class="order-body" id="order-body"></div>
+    <div class="order-foot" id="order-foot"></div>
+  </aside>
+
+  <!-- Clean Info / Size Guide Modal -->
+  <div class="info-modal" id="info-modal" role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
+    <div class="order-head">
+      <h2 class="order-head-title" id="info-modal-title">INFORMACJE</h2>
+      <button type="button" class="close-btn" data-close aria-label="Zamknij">✕</button>
+    </div>
+    <div class="info-modal-body" id="info-modal-body"></div>
+  </div>
+
+  <div class="toast" id="toast" aria-live="polite"></div>
+
+  <script src="/store/app.js"></script>
+</body>
+</html>
