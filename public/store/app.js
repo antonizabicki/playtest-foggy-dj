@@ -5,7 +5,7 @@
              inline sizes & Buy Now / Add to Bag, foggy.dj variable cursors
    ========================================================================== */
 
-import { initHeroTee3D } from './tee3d.js?v=7';
+import { initHeroTee3D } from './tee3d.js?v=8';
 
 const EUR_RATE = 4.25;
 const FREE_SHIPPING_PLN = 350;
