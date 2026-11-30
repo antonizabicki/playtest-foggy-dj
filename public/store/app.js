@@ -1,11 +1,9 @@
 /* ==========================================================================
-   FoGGy // STORE — 3D Hero + Full Boxed 3-Product Storefront Controller
+   FoGGy // STORE — Real 3D Hero + Clean Boxed Storefront Controller
    Products: HAT (FG-HAT), BLUZA (FG-HOD), KOSZULKA (FG-TEE)
-   Features: Three.js 3D scroll-reactive T-shirt hero, rich product boxes with
-             inline sizes & Buy Now / Add to Bag, foggy.dj variable cursors
    ========================================================================== */
 
-import { initHeroTee3D } from './tee3d.js?v=8';
+import { initHeroTee3D } from './tee3d.js?v=10';
 
 const EUR_RATE = 4.25;
 const FREE_SHIPPING_PLN = 350;
@@ -14,121 +12,7 @@ const PROMO_CODES = {
   FOGGYVIP: { percent: 15, label: 'FOGGYVIP (-15%)' }
 };
 
-const FOGGY_SYMBOL_PATH =
-  'M0,108.86l54.6,54.43H0v217.71h54.6v-217.71l54.6,54.43h109.29v-54.43H54.6V54.43h436.8v108.86h-163.89v54.43h109.29l54.6-54.43v217.71h54.6v-217.71h-54.6l54.6-54.43v-54.43L491.4,0H54.6L0,54.43v54.43Z';
-
-// Studio-shaded dark garment mockups matching the uploaded FoGGy tee aesthetic
-function createGarmentMockup(type, uid) {
-  if (type === 'hat') {
-    return `
-      <svg class="garment-mockup" viewBox="0 0 260 260" aria-hidden="true">
-        <defs>
-          <radialGradient id="hatCrown_${uid}" cx="42%" cy="32%" r="68%">
-            <stop offset="0%" stop-color="#2c2c30"/>
-            <stop offset="55%" stop-color="#171719"/>
-            <stop offset="100%" stop-color="#0b0b0c"/>
-          </radialGradient>
-          <linearGradient id="hatBrim_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#252528"/>
-            <stop offset="55%" stop-color="#131315"/>
-            <stop offset="100%" stop-color="#09090a"/>
-          </linearGradient>
-        </defs>
-        <ellipse cx="130" cy="202" rx="82" ry="12" fill="rgba(0,0,0,0.65)"/>
-        <!-- Crown -->
-        <path d="M56 154 C56 96, 86 64, 130 64 C174 64, 204 96, 204 154 Z" fill="url(#hatCrown_${uid})" stroke="#323236" stroke-width="1.4"/>
-        <!-- 6-Panel seam lines -->
-        <path d="M130 64 L130 154" stroke="rgba(255,255,255,0.08)" stroke-width="1.2" stroke-dasharray="3 3"/>
-        <path d="M96 74 C86 102, 82 128, 82 154" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
-        <path d="M164 74 C174 102, 178 128, 178 154" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
-        <!-- Top button -->
-        <ellipse cx="130" cy="63" rx="6" ry="3.5" fill="#232326" stroke="#3c3c40" stroke-width="1"/>
-        <!-- Curved Visor / Brim -->
-        <path d="M46 153 C82 146, 178 146, 214 153 C228 157, 232 169, 220 176 C188 187, 132 189, 76 178 C54 174, 38 164, 46 153 Z" fill="url(#hatBrim_${uid})" stroke="#38383d" stroke-width="1.4"/>
-        <path d="M56 164 C104 176, 172 178, 215 167" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="1" stroke-dasharray="4 3"/>
-        <!-- Yellow FoGGy 3D Embroidered Emblem -->
-        <g transform="translate(107, 108) scale(0.084)">
-          <path d="${FOGGY_SYMBOL_PATH}" fill="#feed01"/>
-        </g>
-      </svg>
-    `;
-  }
-
-  if (type === 'hoodie') {
-    return `
-      <svg class="garment-mockup" viewBox="0 0 260 260" aria-hidden="true">
-        <defs>
-          <linearGradient id="hodBody_${uid}" x1="20%" y1="0%" x2="85%" y2="100%">
-            <stop offset="0%" stop-color="#2a2a2e"/>
-            <stop offset="48%" stop-color="#18181b"/>
-            <stop offset="100%" stop-color="#0d0d0f"/>
-          </linearGradient>
-          <linearGradient id="hodSleeve_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#232327"/>
-            <stop offset="100%" stop-color="#0e0e10"/>
-          </linearGradient>
-          <linearGradient id="hodHood_${uid}" x1="50%" y1="0%" x2="50%" y2="100%">
-            <stop offset="0%" stop-color="#2f2f34"/>
-            <stop offset="100%" stop-color="#121214"/>
-          </linearGradient>
-        </defs>
-        <!-- Hood -->
-        <path d="M92 60 C92 30, 168 30, 168 60 L174 74 L86 74 Z" fill="url(#hodHood_${uid})" stroke="#343439" stroke-width="1.4"/>
-        <path d="M104 58 C110 42, 150 42, 156 58 C148 70, 112 70, 104 58 Z" fill="#09090a" stroke="#28282d" stroke-width="1.1"/>
-        <!-- Left & Right Heavy Sleeves -->
-        <path d="M84 68 L44 86 L24 176 L54 182 L68 122 L72 216 L188 216 L192 122 L206 182 L236 176 L216 86 L176 68 Z" fill="url(#hodBody_${uid})" stroke="#343439" stroke-width="1.4" stroke-linejoin="round"/>
-        <!-- Dropped shoulder seam shading -->
-        <path d="M68 122 L78 76" stroke="rgba(0,0,0,0.45)" stroke-width="2"/>
-        <path d="M192 122 L182 76" stroke="rgba(0,0,0,0.45)" stroke-width="2"/>
-        <!-- Subtle vertical fabric drape highlights -->
-        <path d="M98 112 L94 202" stroke="rgba(255,255,255,0.035)" stroke-width="7" stroke-linecap="round"/>
-        <path d="M162 112 L166 202" stroke="rgba(255,255,255,0.03)" stroke-width="6" stroke-linecap="round"/>
-        <!-- Kangaroo Pocket -->
-        <path d="M90 156 L170 156 L176 194 L84 194 Z" fill="rgba(0,0,0,0.22)" stroke="#2c2c31" stroke-width="1.2"/>
-        <!-- Bottom ribbed hem & cuffs -->
-        <rect x="72" y="204" width="116" height="12" fill="rgba(0,0,0,0.3)" stroke="#2c2c31" stroke-width="1"/>
-        <path d="M26 168 L55 174" stroke="#2f2f34" stroke-width="2"/>
-        <path d="M234 168 L205 174" stroke="#2f2f34" stroke-width="2"/>
-        <!-- Drawstrings -->
-        <path d="M119 72 L117 104" stroke="#3c3c42" stroke-width="2.2" stroke-linecap="round"/>
-        <path d="M141 72 L143 104" stroke="#3c3c42" stroke-width="2.2" stroke-linecap="round"/>
-        <!-- Yellow FoGGy Chest Emblem -->
-        <g transform="translate(109, 102) scale(0.077)">
-          <path d="${FOGGY_SYMBOL_PATH}" fill="#feed01"/>
-        </g>
-      </svg>
-    `;
-  }
-
-  // Heavyweight Boxy T-Shirt (matching user's uploaded photo)
-  return `
-    <svg class="garment-mockup" viewBox="0 0 260 260" aria-hidden="true">
-      <defs>
-        <linearGradient id="teeBody_${uid}" x1="18%" y1="0%" x2="86%" y2="100%">
-          <stop offset="0%" stop-color="#2b2b2f"/>
-          <stop offset="46%" stop-color="#19191b"/>
-          <stop offset="100%" stop-color="#0d0d0f"/>
-        </linearGradient>
-      </defs>
-      <!-- Boxy Oversized Silhouette with Dropped Half-Sleeves -->
-      <path d="M96 48 C108 64, 152 64, 164 48 L202 64 L236 128 L198 144 L184 114 L184 222 L76 222 L76 114 L62 144 L24 128 L58 64 Z" fill="url(#teeBody_${uid})" stroke="#35353a" stroke-width="1.4" stroke-linejoin="round"/>
-      <!-- Thick 2.8cm Ribbed Crew-Neck Collar -->
-      <path d="M94 48 C106 70, 154 70, 166 48 C154 57, 106 57, 94 48 Z" fill="#101012" stroke="#3c3c42" stroke-width="1.6"/>
-      <path d="M101 51 C112 63, 148 63, 159 51" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="1.2" stroke-dasharray="2 2"/>
-      <!-- Subtle shoulder seams & cotton drape shadows -->
-      <path d="M62 72 L76 114" stroke="rgba(0,0,0,0.42)" stroke-width="1.6"/>
-      <path d="M198 72 L184 114" stroke="rgba(0,0,0,0.42)" stroke-width="1.6"/>
-      <path d="M96 92 L92 210" stroke="rgba(255,255,255,0.032)" stroke-width="8" stroke-linecap="round"/>
-      <path d="M164 96 L168 210" stroke="rgba(255,255,255,0.025)" stroke-width="7" stroke-linecap="round"/>
-      <!-- Twin-needle bottom hem -->
-      <line x1="78" y1="214" x2="182" y2="214" stroke="rgba(255,255,255,0.07)" stroke-width="1" stroke-dasharray="4 3"/>
-      <!-- Exact Yellow FoGGy Chest Symbol from user's mockup -->
-      <g transform="translate(107, 96) scale(0.084)">
-        <path d="${FOGGY_SYMBOL_PATH}" fill="#feed01"/>
-      </g>
-    </svg>
-  `;
-}
+const FOGGY_ICON_SVG = `<svg viewBox="0 0 546 381" aria-hidden="true"><path d="M0,108.86l54.6,54.43H0v217.71h54.6v-217.71l54.6,54.43h109.29v-54.43H54.6V54.43h436.8v108.86h-163.89v54.43h109.29l54.6-54.43v217.71h54.6v-217.71h-54.6l54.6-54.43v-54.43L491.4,0H54.6L0,54.43v54.43Z"/></svg>`;
 
 const PRODUCTS = [
   {
@@ -139,6 +23,7 @@ const PRODUCTS = [
     pricePln: 119,
     sizes: ['ONE SIZE'],
     defaultSize: 'ONE SIZE',
+    image: null,
     pl: {
       cardName: 'FOGGY HAT',
       shortName: 'HAT',
@@ -184,6 +69,7 @@ const PRODUCTS = [
     pricePln: 329,
     sizes: ['S', 'M', 'L', 'XL'],
     defaultSize: 'L',
+    image: null,
     pl: {
       cardName: 'FOGGY HOODIE',
       shortName: 'BLUZA',
@@ -229,6 +115,7 @@ const PRODUCTS = [
     pricePln: 179,
     sizes: ['S', 'M', 'L', 'XL'],
     defaultSize: 'L',
+    image: null, // Populated live with crisp studio snapshot of the real 3D tee.glb
     pl: {
       cardName: 'FOGGY TEE',
       shortName: 'KOSZULKA',
@@ -272,17 +159,13 @@ const I18N = {
   pl: {
     page_title: 'FoGGy // STORE',
     nav_cart: 'KOSZYK',
-    hero_kicker: 'DROP 01 // #BALCONYBOY — OFICJALNY MERCH',
-    hero_3d_hint: '3D MOCKUP // SCROLL = OBRÓT',
-    hero_cursor_3d: '[ 3D // OBRÓĆ ]',
-    hero_sub_title: 'FOGGY OFFICIAL APPAREL // 2026',
-    hero_sub_desc: 'Limitowana kapsuła — ciężka bawełna szyta w Polsce, nadruk #FEED01 i wysyłka w 24h z Warszawy.',
-    hero_cta: 'ZOBACZ KOLEKCJĘ [↓]',
-    sec_title: 'KOLEKCJA FOGGY',
+    hero_scroll: 'KOLEKCJA',
+    hero_cursor_3d: '[ OBRÓĆ ]',
+    sec_title: 'KOLEKCJA',
     perk_1: 'WYSYŁKA 24H',
     perk_2: 'INPOST & DPD',
-    perk_3: 'BLIK · P24 · APPLE PAY',
     perk_free: (amt) => `DARMOWA DOSTAWA OD ${amt}`,
+    photo_soon: 'ZDJĘCIE PRODUKTU',
     in_stock: 'DOSTĘPNY',
     zoom_hint: '[ PODGLĄD ↗ ]',
     tax_note: 'Zawiera VAT · Wysyłka 24h',
@@ -412,17 +295,13 @@ const I18N = {
   en: {
     page_title: 'FoGGy // STORE',
     nav_cart: 'BAG',
-    hero_kicker: 'DROP 01 // #BALCONYBOY — OFFICIAL MERCH',
-    hero_3d_hint: '3D MOCKUP // SCROLL = SPIN',
-    hero_cursor_3d: '[ 3D // DRAG ]',
-    hero_sub_title: 'FOGGY OFFICIAL APPAREL // 2026',
-    hero_sub_desc: 'Limited capsule — heavyweight cotton sewn in Poland, #FEED01 print, 24h dispatch from Warsaw.',
-    hero_cta: 'SHOP COLLECTION [↓]',
-    sec_title: 'FOGGY COLLECTION',
+    hero_scroll: 'COLLECTION',
+    hero_cursor_3d: '[ DRAG ]',
+    sec_title: 'COLLECTION',
     perk_1: '24H DISPATCH',
     perk_2: 'INPOST & DPD',
-    perk_3: 'BLIK · P24 · APPLE PAY',
     perk_free: (amt) => `FREE SHIPPING OVER ${amt}`,
+    photo_soon: 'PRODUCT PHOTO',
     in_stock: 'IN STOCK',
     zoom_hint: '[ PREVIEW ↗ ]',
     tax_note: 'VAT included · Ships within 24h',
@@ -553,15 +432,12 @@ const I18N = {
 function safeParse(str, fb) {
   try { return str ? JSON.parse(str) : fb; } catch { return fb; }
 }
-
 function findProductBySku(sku) {
   return PRODUCTS.find(p => p.sku === sku) || PRODUCTS.find(p => p.sku === 'FG-TEE');
 }
-
 function findProductById(id) {
   return PRODUCTS.find(p => p.id === id) || PRODUCTS[0];
 }
-
 function normalizeCart(raw) {
   if (!Array.isArray(raw)) return [];
   const valid = [];
@@ -601,7 +477,6 @@ function save() {
   localStorage.setItem('foggy_v4_cart', JSON.stringify(state.cart));
   localStorage.setItem('foggy_v3_promo', state.promo);
 }
-
 function t() { return I18N[state.lang] || I18N.pl; }
 function pLocale(prod) { return prod[state.lang] || prod.pl; }
 function fmt(pln) {
@@ -617,7 +492,21 @@ function showToast(msg) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
 }
 
-// ── Render 3 Rich Boxed Product Cards ─────────────────────────────────────
+function renderProductVisual(prod) {
+  const lp = pLocale(prod);
+  const d = t();
+  if (prod.image) {
+    return `<img class="product-render-img" src="${prod.image}" alt="${lp.cardName}">`;
+  }
+  return `
+    <div class="studio-placeholder">
+      ${FOGGY_ICON_SVG}
+      <div class="studio-placeholder-title">${lp.shortName}</div>
+      <div class="studio-placeholder-sub">${d.photo_soon} // ${prod.index}</div>
+    </div>
+  `;
+}
+
 function renderProductsGrid() {
   const d = t();
   const grid = document.getElementById('products-grid');
@@ -634,7 +523,7 @@ function renderProductsGrid() {
           data-open-product="${prod.id}"
           data-cursor-mode="cursor-scan"
           data-cursor-text="${lp.cursorLabel}"
-          aria-label="${lp.cardName} — ${d.card_details}"
+          aria-label="${lp.cardName}"
         >
           <div class="frame-corner tl"></div>
           <div class="frame-corner tr"></div>
@@ -646,9 +535,7 @@ function renderProductsGrid() {
             <span class="frame-stock-pill"><span class="status-dot"></span>${d.in_stock}</span>
           </div>
 
-          <div class="frame-visual">
-            ${createGarmentMockup(prod.id, `card_${prod.id}`)}
-          </div>
+          <div class="frame-visual">${renderProductVisual(prod)}</div>
 
           <div class="frame-bottom-bar">
             <span class="frame-gsm">${prod.gsm}</span>
@@ -700,7 +587,6 @@ function renderProductsGrid() {
   }).join('');
 }
 
-// ── Product Quick-View Modal ──────────────────────────────────────────────
 function openProductModal(productId) {
   const prod = findProductById(productId);
   state.activeProductId = prod.id;
@@ -722,17 +608,12 @@ function renderProductModal() {
   const view = lp.views[state.modalViewIdx] || lp.views[0];
   const isSingleSize = prod.sizes.length === 1;
 
-  const container = document.getElementById('pm-content');
-  container.innerHTML = `
+  document.getElementById('pm-content').innerHTML = `
     <div class="pm-gallery">
       <div class="pm-stage" data-cursor-mode="cursor-scan" data-cursor-text="[ ${prod.sku} // ${view.code} ]">
-        <div class="corner tl"></div>
-        <div class="corner tr"></div>
-        <div class="corner bl"></div>
-        <div class="corner br"></div>
-        <div class="pm-stage-visual">
-          ${createGarmentMockup(prod.id, `modal_${prod.id}_${state.modalViewIdx}`)}
-        </div>
+        <div class="corner tl"></div><div class="corner tr"></div>
+        <div class="corner bl"></div><div class="corner br"></div>
+        <div class="pm-stage-visual">${renderProductVisual(prod)}</div>
         <div class="pm-stage-caption">
           <span><strong>${view.code}</strong> / 0${lp.views.length}</span>
           <span>${view.note}</span>
@@ -752,7 +633,6 @@ function renderProductModal() {
         <span>${prod.index} // ${prod.sku}</span>
         <span class="pm-stock"><span class="status-dot"></span>${d.in_stock}</span>
       </div>
-
       <div>
         <h2 class="pm-title" id="pm-title">${lp.cardName}</h2>
         <div class="pm-price-row">
@@ -760,25 +640,17 @@ function renderProductModal() {
           <span class="pm-vat">${d.tax_note}</span>
         </div>
       </div>
-
       <p class="pm-desc">${lp.desc}</p>
-
-      <ul class="pm-specs">
-        ${lp.specs.map(s => `<li>${s}</li>`).join('')}
-      </ul>
-
+      <ul class="pm-specs">${lp.specs.map(s => `<li>${s}</li>`).join('')}</ul>
       <div>
         <div class="field-head">
           <span>${d.size_label}: <strong>${state.modalSize}</strong></span>
           <button type="button" class="link-underline snappy" data-open-info="sizing">${d.size_guide_btn}</button>
         </div>
         <div class="size-grid${isSingleSize ? ' single' : ''}">
-          ${prod.sizes.map(sz => `
-            <button type="button" class="size-btn snappy${sz === state.modalSize ? ' active' : ''}" data-pm-size="${sz}">${sz}</button>
-          `).join('')}
+          ${prod.sizes.map(sz => `<button type="button" class="size-btn snappy${sz === state.modalSize ? ' active' : ''}" data-pm-size="${sz}">${sz}</button>`).join('')}
         </div>
       </div>
-
       <div class="pm-actions">
         <div class="purchase-row">
           <div class="qty-stepper" aria-label="Ilość">
@@ -794,7 +666,6 @@ function renderProductModal() {
   `;
 }
 
-// ── Cart Totals & Order Drawer ────────────────────────────────────────────
 function getTotals() {
   const d = t();
   let count = 0;
@@ -854,7 +725,6 @@ function renderOrderDrawer() {
 
   if (state.orderStep === 'cart') {
     subEl.textContent = d.order_sub_cart;
-
     if (state.cart.length === 0) {
       bodyEl.innerHTML = `
         <div class="order-empty">
@@ -878,13 +748,13 @@ function renderOrderDrawer() {
       </div>
 
       <div style="display:flex;flex-direction:column;gap:10px;">
-        ${state.cart.map((item, idx) => {
+        ${state.cart.map(item => {
           const prod = findProductBySku(item.sku);
           const lp = pLocale(prod);
           const key = `${item.sku}::${item.size}`;
           return `
             <div class="cart-item-row">
-              <div class="cart-thumb-ph">${createGarmentMockup(prod.id, `cart_${idx}`)}</div>
+              <div class="cart-thumb-ph">${prod.image ? `<img src="${prod.image}" alt="${lp.cardName}">` : FOGGY_ICON_SVG}</div>
               <div class="cart-item-content">
                 <div class="cart-item-top">
                   <span class="cart-item-name">${lp.cardName}</span>
@@ -927,15 +797,9 @@ function renderOrderDrawer() {
     document.getElementById('drawer-promo-form').addEventListener('submit', e => {
       e.preventDefault();
       const code = document.getElementById('drawer-promo-input').value.trim().toUpperCase();
-      if (PROMO_CODES[code]) {
-        state.promo = code;
-        save();
-        renderOrderDrawer();
-      } else {
-        document.getElementById('drawer-promo-msg').textContent = d.promo_err;
-      }
+      if (PROMO_CODES[code]) { state.promo = code; save(); renderOrderDrawer(); }
+      else document.getElementById('drawer-promo-msg').textContent = d.promo_err;
     });
-
     document.getElementById('go-to-checkout-btn').addEventListener('click', () => {
       state.orderStep = 'checkout';
       renderOrderDrawer();
@@ -945,29 +809,16 @@ function renderOrderDrawer() {
 
   if (state.orderStep === 'checkout') {
     subEl.textContent = d.order_sub_checkout;
-    if (state.cart.length === 0) {
-      state.orderStep = 'cart';
-      renderOrderDrawer();
-      return;
-    }
+    if (state.cart.length === 0) { state.orderStep = 'cart'; renderOrderDrawer(); return; }
 
     bodyEl.innerHTML = `
       <form id="order-checkout-form" style="display:flex;flex-direction:column;gap:22px;">
         <div class="order-group">
           <div class="order-group-title">${d.grp_customer}</div>
           <div class="form-grid-2">
-            <div class="form-field full">
-              <label for="f-name">${d.lbl_name}</label>
-              <input id="f-name" required value="${state.form.name}" placeholder="${d.ph_name}">
-            </div>
-            <div class="form-field">
-              <label for="f-email">${d.lbl_email}</label>
-              <input id="f-email" type="email" required value="${state.form.email}" placeholder="${d.ph_email}">
-            </div>
-            <div class="form-field">
-              <label for="f-phone">${d.lbl_phone}</label>
-              <input id="f-phone" required value="${state.form.phone}" placeholder="${d.ph_phone}">
-            </div>
+            <div class="form-field full"><label for="f-name">${d.lbl_name}</label><input id="f-name" required value="${state.form.name}" placeholder="${d.ph_name}"></div>
+            <div class="form-field"><label for="f-email">${d.lbl_email}</label><input id="f-email" type="email" required value="${state.form.email}" placeholder="${d.ph_email}"></div>
+            <div class="form-field"><label for="f-phone">${d.lbl_phone}</label><input id="f-phone" required value="${state.form.phone}" placeholder="${d.ph_phone}"></div>
           </div>
         </div>
 
@@ -978,19 +829,12 @@ function renderOrderDrawer() {
               const cost = m.afterDisc >= FREE_SHIPPING_PLN || opt.costPln === 0 ? freeShipText : fmt(opt.costPln);
               return `
                 <button type="button" class="choice-card snappy${state.delivery === opt.id ? ' selected' : ''}" data-set-del="${opt.id}">
-                  <div class="choice-left">
-                    <span class="choice-radio"></span>
-                    <div>
-                      <div class="choice-title">${opt.title}</div>
-                      <div class="choice-sub">${opt.sub}</div>
-                    </div>
-                  </div>
+                  <div class="choice-left"><span class="choice-radio"></span><div><div class="choice-title">${opt.title}</div><div class="choice-sub">${opt.sub}</div></div></div>
                   <span class="choice-price">${cost}</span>
                 </button>
               `;
             }).join('')}
           </div>
-
           ${state.delivery === 'inpost'
             ? `<div class="form-field"><label for="f-dest">${d.lbl_locker}</label><input id="f-dest" required value="${state.form.locker}" placeholder="${d.ph_locker}"></div>`
             : `<div class="form-field"><label for="f-dest">${d.lbl_address}</label><input id="f-dest" required value="${state.form.address}" placeholder="${d.ph_address}"></div>`
@@ -1002,13 +846,7 @@ function renderOrderDrawer() {
           <div class="choice-stack">
             ${d.payments.map(pay => `
               <button type="button" class="choice-card snappy${state.payment === pay.id ? ' selected' : ''}" data-set-pay="${pay.id}">
-                <div class="choice-left">
-                  <span class="choice-radio"></span>
-                  <div>
-                    <div class="choice-title">${pay.title}</div>
-                    <div class="choice-sub">${pay.sub}</div>
-                  </div>
-                </div>
+                <div class="choice-left"><span class="choice-radio"></span><div><div class="choice-title">${pay.title}</div><div class="choice-sub">${pay.sub}</div></div></div>
               </button>
             `).join('')}
           </div>
@@ -1039,27 +877,9 @@ function renderOrderDrawer() {
       }
     };
 
-    bodyEl.querySelectorAll('[data-set-del]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        syncFormDraft();
-        state.delivery = btn.dataset.setDel;
-        renderOrderDrawer();
-      });
-    });
-
-    bodyEl.querySelectorAll('[data-set-pay]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        syncFormDraft();
-        state.payment = btn.dataset.setPay;
-        renderOrderDrawer();
-      });
-    });
-
-    document.getElementById('back-to-cart-btn').addEventListener('click', () => {
-      syncFormDraft();
-      state.orderStep = 'cart';
-      renderOrderDrawer();
-    });
+    bodyEl.querySelectorAll('[data-set-del]').forEach(btn => btn.addEventListener('click', () => { syncFormDraft(); state.delivery = btn.dataset.setDel; renderOrderDrawer(); }));
+    bodyEl.querySelectorAll('[data-set-pay]').forEach(btn => btn.addEventListener('click', () => { syncFormDraft(); state.payment = btn.dataset.setPay; renderOrderDrawer(); }));
+    document.getElementById('back-to-cart-btn').addEventListener('click', () => { syncFormDraft(); state.orderStep = 'cart'; renderOrderDrawer(); });
 
     formEl.addEventListener('submit', async e => {
       e.preventDefault();
@@ -1087,23 +907,10 @@ function renderOrderDrawer() {
           if (submitBtn) { submitBtn.disabled = false; submitBtn.style.opacity = '1'; }
           return;
         }
-
         state.cart = [];
         save();
-
-        if (data.paymentUrl) {
-          window.location.href = data.paymentUrl;
-          return;
-        }
-
-        state.lastOrder = {
-          id: data.orderId,
-          name: state.form.name,
-          email: state.form.email,
-          delivery: m.delObj.title,
-          payment: payObj.title,
-          total: fmt(data.totalPln || m.grandPln)
-        };
+        if (data.paymentUrl) { window.location.href = data.paymentUrl; return; }
+        state.lastOrder = { id: data.orderId, name: state.form.name, email: state.form.email, delivery: m.delObj.title, payment: payObj.title, total: fmt(data.totalPln || m.grandPln) };
         state.orderStep = 'done';
         renderOrderDrawer();
       } catch {
@@ -1132,19 +939,14 @@ function renderOrderDrawer() {
   footEl.innerHTML = `<button type="button" class="btn-yellow snappy" data-close style="width:100%;">${d.done_close}</button>`;
 }
 
-// ── Overlays ──────────────────────────────────────────────────────────────
 const backdrop = document.getElementById('backdrop');
 
 function closeOverlays(hideBackdrop = true) {
   document.getElementById('product-modal').classList.remove('open');
   document.getElementById('order-drawer').classList.remove('open');
   document.getElementById('info-modal').classList.remove('open');
-  if (hideBackdrop) {
-    backdrop.classList.remove('open');
-    document.body.classList.remove('modal-open');
-  }
+  if (hideBackdrop) { backdrop.classList.remove('open'); document.body.classList.remove('modal-open'); }
 }
-
 function openOrderDrawer(step = 'cart') {
   closeOverlays(false);
   state.orderStep = step;
@@ -1153,7 +955,6 @@ function openOrderDrawer(step = 'cart') {
   document.body.classList.add('modal-open');
   document.getElementById('order-drawer').classList.add('open');
 }
-
 function openInfo(key) {
   const info = t().info[key];
   if (!info) return;
@@ -1165,7 +966,6 @@ function openInfo(key) {
   document.getElementById('info-modal').classList.add('open');
 }
 
-// ── Apply Language & Currency ─────────────────────────────────────────────
 function applyAll() {
   const d = t();
   document.documentElement.lang = state.lang;
@@ -1199,7 +999,6 @@ function applyAll() {
   if (document.getElementById('order-drawer').classList.contains('open')) renderOrderDrawer();
 }
 
-// ── Matrix Hover Scramble (foggy.dj) ──────────────────────────────────────
 function initMatrix() {
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*';
   document.querySelectorAll('.matrix-text').forEach(el => {
@@ -1208,25 +1007,17 @@ function initMatrix() {
       let iter = 0;
       clearInterval(el._iv);
       el._iv = setInterval(() => {
-        el.textContent = orig
-          .split('')
-          .map((ch, idx) => (idx < iter || ch === ' ' ? orig[idx] : chars[Math.floor(Math.random() * chars.length)]))
-          .join('');
-        if (iter >= orig.length) {
-          clearInterval(el._iv);
-          el.textContent = orig;
-        }
+        el.textContent = orig.split('').map((ch, idx) => (idx < iter || ch === ' ' ? orig[idx] : chars[Math.floor(Math.random() * chars.length)])).join('');
+        if (iter >= orig.length) { clearInterval(el._iv); el.textContent = orig; }
         iter += 0.6;
       }, 28);
     });
   });
 }
 
-// ── Custom Context Menu (foggy.dj) ────────────────────────────────────────
 function initContextMenu() {
   const menu = document.getElementById('custom-context-menu');
   if (!menu) return;
-
   document.addEventListener('contextmenu', e => {
     if (e.target.closest('input, textarea')) return;
     e.preventDefault();
@@ -1238,13 +1029,9 @@ function initContextMenu() {
     menu.style.left = `${x}px`;
     menu.style.top = `${y}px`;
   });
-
-  document.addEventListener('click', e => {
-    if (e.button !== 2) menu.classList.remove('show');
-  });
+  document.addEventListener('click', e => { if (e.button !== 2) menu.classList.remove('show'); });
 }
 
-// ── Variable Custom Cursor System (exact foggy.dj DNA) ────────────────────
 function initCustomCursor() {
   if (!window.matchMedia('(pointer: fine)').matches || window.innerWidth <= 768) return;
   const cursor = document.getElementById('custom-cursor');
@@ -1270,10 +1057,8 @@ function initCustomCursor() {
   function animate() {
     if (mode === 'cursor-snappy' && snappedEl && document.body.contains(snappedEl)) {
       const rect = snappedEl.getBoundingClientRect();
-      const tx = rect.left + rect.width / 2;
-      const ty = rect.top + rect.height / 2;
-      cursorX += (tx - cursorX) * 0.38;
-      cursorY += (ty - cursorY) * 0.38;
+      cursorX += (rect.left + rect.width / 2 - cursorX) * 0.38;
+      cursorY += (rect.top + rect.height / 2 - cursorY) * 0.38;
       cursor.style.transform = `translate3d(${cursorX}px, ${cursorY}px, 0) translate(-50%, -50%)`;
       cursor.style.width = `${rect.width + 12}px`;
       cursor.style.height = `${rect.height + 12}px`;
@@ -1282,16 +1067,9 @@ function initCustomCursor() {
       cursorX += (mouseX - cursorX) * 0.22;
       cursorY += (mouseY - cursorY) * 0.22;
       cursor.style.transform = `translate3d(${cursorX}px, ${cursorY}px, 0) translate(-50%, -50%)`;
-      if (mode === 'cursor-scan') {
-        cursor.style.width = '46px';
-        cursor.style.height = '46px';
-      } else if (mode === 'cursor-warning') {
-        cursor.style.width = '28px';
-        cursor.style.height = '28px';
-      } else {
-        cursor.style.width = '20px';
-        cursor.style.height = '20px';
-      }
+      if (mode === 'cursor-scan') { cursor.style.width = '46px'; cursor.style.height = '46px'; }
+      else if (mode === 'cursor-warning') { cursor.style.width = '28px'; cursor.style.height = '28px'; }
+      else { cursor.style.width = '20px'; cursor.style.height = '20px'; }
     }
     requestAnimationFrame(animate);
   }
@@ -1299,118 +1077,64 @@ function initCustomCursor() {
 
   function evaluateTarget(target) {
     if (!target || target.nodeType !== 1) return;
-
-    if (target.closest('input, textarea, select')) {
-      hidden = true;
-      setCursorState('cursor-default', '', null);
-      return;
-    }
+    if (target.closest('input, textarea, select')) { hidden = true; setCursorState('cursor-default', '', null); return; }
     hidden = false;
 
     const warnTarget = target.closest('[data-cursor-mode="cursor-warning"]');
-    if (warnTarget) {
-      setCursorState('cursor-warning', warnTarget.dataset.cursorText || '[ WARNING ]', null);
-      return;
-    }
+    if (warnTarget) { setCursorState('cursor-warning', warnTarget.dataset.cursorText || '[ WARNING ]', null); return; }
 
-    // Buttons & links inside cards/hero should snap cleanly first
     const snapTarget = target.closest('.snappy, a, button');
-    if (snapTarget) {
-      setCursorState('cursor-snappy', '', snapTarget);
-      return;
-    }
+    if (snapTarget) { setCursorState('cursor-snappy', '', snapTarget); return; }
 
     const scanTarget = target.closest('[data-cursor-mode="cursor-scan"]');
-    if (scanTarget) {
-      setCursorState('cursor-scan', scanTarget.dataset.cursorText || '[ INSPECT ]', null);
-      return;
-    }
+    if (scanTarget) { setCursorState('cursor-scan', scanTarget.dataset.cursorText || '[ INSPECT ]', null); return; }
 
     const section = target.closest('section, header, footer, [data-cursor]');
-    const secMode = section && section.dataset.cursor ? section.dataset.cursor : 'cursor-default';
-    setCursorState(secMode, '', null);
+    setCursorState(section && section.dataset.cursor ? section.dataset.cursor : 'cursor-default', '', null);
   }
 
-  window.addEventListener('mousemove', e => {
-    mouseX = e.clientX;
-    mouseY = e.clientY;
-    evaluateTarget(e.target);
-  });
-
-  document.addEventListener('mousedown', () => {
-    clicking = true;
-    cursor.classList.add('cursor-clicking');
-  });
-  document.addEventListener('mouseup', () => {
-    clicking = false;
-    cursor.classList.remove('cursor-clicking');
-  });
-  document.documentElement.addEventListener('mouseleave', () => {
-    hidden = true;
-    cursor.classList.add('cursor-hidden');
-  });
-  document.documentElement.addEventListener('mouseenter', () => {
-    hidden = false;
-    cursor.classList.remove('cursor-hidden');
-  });
+  window.addEventListener('mousemove', e => { mouseX = e.clientX; mouseY = e.clientY; evaluateTarget(e.target); });
+  window.addEventListener('scroll', () => { if (mode === 'cursor-snappy') setCursorState('cursor-default', '', null); }, { passive: true });
+  document.addEventListener('mousedown', () => { clicking = true; cursor.classList.add('cursor-clicking'); });
+  document.addEventListener('mouseup', () => { clicking = false; cursor.classList.remove('cursor-clicking'); });
+  document.documentElement.addEventListener('mouseleave', () => { hidden = true; cursor.classList.add('cursor-hidden'); });
+  document.documentElement.addEventListener('mouseenter', () => { hidden = false; cursor.classList.remove('cursor-hidden'); });
 }
 
-// ── Boot & Event Listeners ────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
   initMatrix();
   initContextMenu();
   initCustomCursor();
   applyAll();
-  initHeroTee3D();
 
-  // Language & Currency switches (zero-jump)
-  document.querySelectorAll('[data-lang]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      state.lang = btn.dataset.lang;
-      save();
-      applyAll();
-    });
+  // Initialize real 3D GLB T-shirt hero & receive crisp front studio snapshot for the TEE card
+  initHeroTee3D(teeSnapshotUrl => {
+    const tee = PRODUCTS.find(p => p.id === 'tee');
+    if (tee && teeSnapshotUrl) {
+      tee.image = teeSnapshotUrl;
+      renderProductsGrid();
+      if (state.activeProductId === 'tee' && document.getElementById('product-modal').classList.contains('open')) {
+        renderProductModal();
+      }
+      if (document.getElementById('order-drawer').classList.contains('open')) {
+        renderOrderDrawer();
+      }
+    }
   });
 
-  document.querySelectorAll('[data-currency]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      state.currency = btn.dataset.currency;
-      save();
-      applyAll();
-    });
-  });
+  document.querySelectorAll('[data-lang]').forEach(btn => btn.addEventListener('click', () => { state.lang = btn.dataset.lang; save(); applyAll(); }));
+  document.querySelectorAll('[data-currency]').forEach(btn => btn.addEventListener('click', () => { state.currency = btn.dataset.currency; save(); applyAll(); }));
 
-  // Delegated Product Box interactions (size select, Buy Now, + Bag, Open Quick-View)
   const productsGrid = document.getElementById('products-grid');
   productsGrid.addEventListener('click', e => {
     const sizeBtn = e.target.closest('[data-card-size]');
-    if (sizeBtn) {
-      const [pid, sz] = sizeBtn.dataset.cardSize.split('::');
-      state.cardSizes[pid] = sz;
-      renderProductsGrid();
-      return;
-    }
-
+    if (sizeBtn) { const [pid, sz] = sizeBtn.dataset.cardSize.split('::'); state.cardSizes[pid] = sz; renderProductsGrid(); return; }
     const buyBtn = e.target.closest('[data-card-buy]');
-    if (buyBtn) {
-      const prod = findProductById(buyBtn.dataset.cardBuy);
-      const sz = state.cardSizes[prod.id] || prod.defaultSize;
-      addItem(prod.sku, sz, 1, 'checkout');
-      return;
-    }
-
+    if (buyBtn) { const prod = findProductById(buyBtn.dataset.cardBuy); addItem(prod.sku, state.cardSizes[prod.id] || prod.defaultSize, 1, 'checkout'); return; }
     const addBtn = e.target.closest('[data-card-add]');
-    if (addBtn) {
-      const prod = findProductById(addBtn.dataset.cardAdd);
-      const sz = state.cardSizes[prod.id] || prod.defaultSize;
-      addItem(prod.sku, sz, 1, 'cart');
-      return;
-    }
-
+    if (addBtn) { const prod = findProductById(addBtn.dataset.cardAdd); addItem(prod.sku, state.cardSizes[prod.id] || prod.defaultSize, 1, 'cart'); return; }
     const openBtn = e.target.closest('[data-open-product]');
-    if (openBtn) {
-      openProductModal(openBtn.dataset.openProduct);
-    }
+    if (openBtn) openProductModal(openBtn.dataset.openProduct);
   });
 
   productsGrid.addEventListener('keydown', e => {
@@ -1421,14 +1145,9 @@ document.addEventListener('DOMContentLoaded', () => {
     openProductModal(openEl.dataset.openProduct);
   });
 
-  // Product modal interactions
   document.getElementById('pm-content').addEventListener('click', e => {
     const viewBtn = e.target.closest('[data-pm-view]');
-    if (viewBtn) {
-      state.modalViewIdx = Number(viewBtn.dataset.pmView);
-      renderProductModal();
-      return;
-    }
+    if (viewBtn) { state.modalViewIdx = Number(viewBtn.dataset.pmView); renderProductModal(); return; }
     const sizeBtn = e.target.closest('[data-pm-size]');
     if (sizeBtn) {
       state.modalSize = sizeBtn.dataset.pmSize;
@@ -1437,30 +1156,13 @@ document.addEventListener('DOMContentLoaded', () => {
       renderProductsGrid();
       return;
     }
-    if (e.target.closest('#pm-qty-minus')) {
-      state.modalQty = Math.max(1, state.modalQty - 1);
-      document.getElementById('pm-qty-val').textContent = state.modalQty;
-      return;
-    }
-    if (e.target.closest('#pm-qty-plus')) {
-      state.modalQty = Math.min(10, state.modalQty + 1);
-      document.getElementById('pm-qty-val').textContent = state.modalQty;
-      return;
-    }
-    if (e.target.closest('#pm-add-btn')) {
-      const prod = findProductById(state.activeProductId);
-      addItem(prod.sku, state.modalSize, state.modalQty, 'cart');
-      return;
-    }
-    if (e.target.closest('#pm-buy-btn')) {
-      const prod = findProductById(state.activeProductId);
-      addItem(prod.sku, state.modalSize, state.modalQty, 'checkout');
-    }
+    if (e.target.closest('#pm-qty-minus')) { state.modalQty = Math.max(1, state.modalQty - 1); document.getElementById('pm-qty-val').textContent = state.modalQty; return; }
+    if (e.target.closest('#pm-qty-plus')) { state.modalQty = Math.min(10, state.modalQty + 1); document.getElementById('pm-qty-val').textContent = state.modalQty; return; }
+    if (e.target.closest('#pm-add-btn')) { const prod = findProductById(state.activeProductId); addItem(prod.sku, state.modalSize, state.modalQty, 'cart'); return; }
+    if (e.target.closest('#pm-buy-btn')) { const prod = findProductById(state.activeProductId); addItem(prod.sku, state.modalSize, state.modalQty, 'checkout'); }
   });
 
-  document.getElementById('open-order-btn').addEventListener('click', () => {
-    openOrderDrawer('cart');
-  });
+  document.getElementById('open-order-btn').addEventListener('click', () => openOrderDrawer('cart'));
 
   document.getElementById('order-steps').addEventListener('click', e => {
     const tab = e.target.closest('[data-order-step]');
@@ -1472,13 +1174,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('order-body').addEventListener('click', e => {
     const rem = e.target.closest('[data-remove]');
-    if (rem) {
-      const [sku, size] = rem.dataset.remove.split('::');
-      state.cart = state.cart.filter(i => !(i.sku === sku && i.size === size));
-      save();
-      renderOrderDrawer();
-      return;
-    }
+    if (rem) { const [sku, size] = rem.dataset.remove.split('::'); state.cart = state.cart.filter(i => !(i.sku === sku && i.size === size)); save(); renderOrderDrawer(); return; }
     const dBtn = e.target.closest('[data-delta]');
     if (dBtn) {
       const [sku, size] = dBtn.dataset.delta.split('::');
@@ -1493,29 +1189,18 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   document.addEventListener('click', e => {
-    if (e.target.closest('[data-close]') || e.target === backdrop) {
-      closeOverlays(true);
-      return;
-    }
+    if (e.target.closest('[data-close]') || e.target === backdrop) { closeOverlays(true); return; }
     const infoBtn = e.target.closest('[data-open-info]');
     if (infoBtn) openInfo(infoBtn.dataset.openInfo);
   });
 
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape') {
-      closeOverlays(true);
-      return;
-    }
+    if (e.key === 'Escape') { closeOverlays(true); return; }
     if (document.getElementById('product-modal').classList.contains('open') && state.activeProductId) {
       const prod = findProductById(state.activeProductId);
       const total = pLocale(prod).views.length;
-      if (e.key === 'ArrowRight') {
-        state.modalViewIdx = (state.modalViewIdx + 1) % total;
-        renderProductModal();
-      } else if (e.key === 'ArrowLeft') {
-        state.modalViewIdx = (state.modalViewIdx + total - 1) % total;
-        renderProductModal();
-      }
+      if (e.key === 'ArrowRight') { state.modalViewIdx = (state.modalViewIdx + 1) % total; renderProductModal(); }
+      else if (e.key === 'ArrowLeft') { state.modalViewIdx = (state.modalViewIdx + total - 1) % total; renderProductModal(); }
     }
   });
 });

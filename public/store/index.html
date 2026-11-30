@@ -5,12 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#030303">
   <title>FoGGy // STORE</title>
-  <meta name="description" content="Oficjalny sklep FoGGy — Hat, Bluza 480 GSM, Koszulka 280 GSM. Limitowana kolekcja #BALCONYBOY.">
+  <meta name="description" content="Oficjalny sklep FoGGy — Hat, Bluza, Koszulka.">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 546 381'%3E%3Cpath fill='%23feed01' d='M0,108.86l54.6,54.43H0v217.71h54.6v-217.71l54.6,54.43h109.29v-54.43H54.6V54.43h436.8v108.86h-163.89v54.43h109.29l54.6-54.43v217.71h54.6v-217.71h-54.6l54.6-54.43v-54.43L491.4,0H54.6L0,54.43v54.43Z'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/store/styles.css?v=7">
+  <link rel="stylesheet" href="/store/styles.css?v=9">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
 </head>
 <body id="top">
 
@@ -33,7 +41,7 @@
     <a href="mailto:foggydjcontact@gmail.com" class="snappy">comms</a>
   </div>
 
-  <!-- Top HUD Bar (zero-jump fixed-width switches + foggy.dj DNA) -->
+  <!-- Top Bar (foggy.dj style, zero-jump fixed-width controls) -->
   <header class="hud-nav" role="banner" data-cursor="cursor-default">
     <div class="hud-left">
       <a href="/" class="brand-wordmark snappy" aria-label="Powrót na foggy.dj">
@@ -82,65 +90,39 @@
   </header>
 
   <main>
-    <!-- ── HERO: Giant "STORE" Backdrop + Rotating Scroll-Reactive 3D T-Shirt ── -->
-    <section class="store-hero" aria-label="FoGGy Store 3D Hero" data-cursor="cursor-default">
-      <div class="crosshair" style="top: 24px; left: 24px;"></div>
-      <div class="crosshair" style="top: 24px; right: 24px;"></div>
-
-      <div class="hero-top-bar">
-        <div class="hero-kicker">
-          <span class="status-dot"></span>
-          <span data-i18n="hero_kicker">DROP 01 // #BALCONYBOY — OFICJALNY MERCH</span>
-        </div>
-        <div class="hero-telemetry">
-          <span data-i18n="hero_3d_hint">3D MOCKUP // SCROLL = OBRÓT</span>
-          <span class="hero-spin-badge" id="hero-spin-readout">↻ 1.0x</span>
-        </div>
-      </div>
-
-      <!-- Centerpiece: Giant STORE typography behind the 3D WebGL T-shirt -->
+    <!-- ── HERO: Clean airy 3D draped T-Shirt over foggy.dj yellow "STORE" ── -->
+    <section class="store-hero" aria-label="FoGGy Store" data-cursor="cursor-default">
       <div class="hero-stage-3d">
         <h1 class="hero-bg-word" aria-label="STORE">STORE</h1>
         <div
           id="hero-3d-canvas"
           class="hero-3d-canvas"
           data-cursor-mode="cursor-scan"
-          data-cursor-text="[ 3D // OBRÓĆ ]"
-          aria-label="Interaktywny model 3D koszulki FoGGy"
+          data-cursor-text="[ OBRÓĆ ]"
+          aria-label="Model 3D koszulki FoGGy"
         ></div>
       </div>
 
-      <div class="hero-bottom-bar">
-        <div class="hero-copy">
-          <div class="hero-copy-title" data-i18n="hero_sub_title">FOGGY OFFICIAL APPAREL // 2026</div>
-          <p class="hero-copy-desc" data-i18n="hero_sub_desc">
-            Limitowana kapsuła — ciężka bawełna szyta w Polsce, nadruk #FEED01 i wysyłka w 24h z Warszawy.
-          </p>
-        </div>
-
-        <div class="hero-actions">
-          <a href="#products" class="btn-yellow snappy" data-i18n="hero_cta">ZOBACZ KOLEKCJĘ [↓]</a>
-          <button type="button" class="btn-ghost snappy" data-open-info="sizing" data-i18n="pol_sizing">ROZMIARY</button>
-        </div>
-      </div>
+      <a href="#products" class="hero-scroll-cue snappy" aria-label="Przejdź do produktów">
+        <span data-i18n="hero_scroll">KOLEKCJA</span>
+        <span class="scroll-arrow" aria-hidden="true">↓</span>
+      </a>
     </section>
 
-    <!-- ── STORE GRID: 3 Full Boxed Products (HAT, BLUZA, KOSZULKA) ───────── -->
+    <!-- ── STORE GRID: 3 Boxed Products (HAT, BLUZA, KOSZULKA) ────────────── -->
     <section id="products" class="store-stage" aria-label="Produkty FoGGy Store" data-cursor="cursor-default">
       <div class="store-container">
-        <div class="store-header">
-          <div class="store-header-left">
-            <span class="store-section-id">01 // DROP 01</span>
-            <h2 class="store-section-title matrix-text" data-value="KOLEKCJA FOGGY" data-i18n="sec_title">KOLEKCJA FOGGY</h2>
+        <div class="section-header">
+          <div class="section-header-title-group">
+            <span class="section-id">01.</span>
+            <h2 class="section-title matrix-text" data-value="KOLEKCJA" data-i18n="sec_title">KOLEKCJA</h2>
           </div>
-          <div class="store-perks">
+          <div class="store-meta-strip">
             <span data-i18n="perk_1">WYSYŁKA 24H</span>
-            <span class="perk-sep">/</span>
+            <span class="meta-sep">//</span>
             <span data-i18n="perk_2">INPOST &amp; DPD</span>
-            <span class="perk-sep">/</span>
-            <span data-i18n="perk_3">BLIK · P24 · APPLE PAY</span>
-            <span class="perk-sep">/</span>
-            <span class="perk-hl" id="free-ship-perk">DARMOWA DOSTAWA OD 350 PLN</span>
+            <span class="meta-sep">//</span>
+            <span class="meta-hl" id="free-ship-perk">DARMOWA DOSTAWA OD 350 PLN</span>
           </div>
         </div>
 
@@ -148,7 +130,7 @@
       </div>
     </section>
 
-    <!-- ── Footer immediately below the 3 products (exact foggy.dj DNA) ───── -->
+    <!-- ── Footer immediately below products (exact foggy.dj DNA) ─────────── -->
     <footer class="store-footer" data-cursor="cursor-default">
       <div class="crosshair" style="top: 20px; left: 20px;"></div>
       <div class="crosshair" style="top: 20px; right: 20px;"></div>
@@ -219,6 +201,6 @@
   <!-- Toast -->
   <div class="toast" id="toast" aria-live="polite"></div>
 
-  <script type="module" src="/store/app.js?v=8"></script>
+  <script type="module" src="/store/app.js?v=10"></script>
 </body>
 </html>
