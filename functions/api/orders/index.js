@@ -1,7 +1,12 @@
 import { jsonResponse, sha256Hex } from '../../_lib/crypto.js';
 import { addOrder } from '../../_lib/store.js';
 
-const TEE_PRICE_PLN = 179;
+const CATALOG = {
+  'FG-HAT': { sku: 'FG-HAT', name: 'FOGGY HAT', unitPricePln: 119, sizes: new Set(['ONE SIZE']) },
+  'FG-HOD': { sku: 'FG-HOD', name: 'FOGGY HOODIE', unitPricePln: 329, sizes: new Set(['S', 'M', 'L', 'XL']) },
+  'FG-TEE': { sku: 'FG-TEE', name: 'FOGGY TEE', unitPricePln: 179, sizes: new Set(['S', 'M', 'L', 'XL']) },
+  'FG-001': { sku: 'FG-TEE', name: 'FOGGY TEE', unitPricePln: 179, sizes: new Set(['S', 'M', 'L', 'XL']) }
+};
 const FREE_SHIPPING_PLN = 350;
 const DELIVERY_RATES = {
   inpost: { label: 'InPost Paczkomat 24/7 (Furgonetka)', costPln: 15 },
@@ -30,16 +35,20 @@ export async function onRequestPost(context) {
       return jsonResponse({ error: 'Wybrana metoda dostawy jest niedostępna.' }, 400);
     }
 
-    const validSizes = new Set(['S', 'M', 'L', 'XL']);
     const items = rawItems
-      .filter(i => validSizes.has(i?.size) && Number(i?.qty) >= 1 && Number(i?.qty) <= 10)
-      .map(i => ({
-        sku: 'FG-001',
-        name: 'DRIVEN BY BASS TEE',
-        size: i.size,
-        qty: Math.floor(Number(i.qty)),
-        unitPricePln: TEE_PRICE_PLN
-      }));
+      .map(i => {
+        const prod = CATALOG[i?.sku || 'FG-TEE'];
+        const qty = Math.floor(Number(i?.qty));
+        if (!prod || !prod.sizes.has(i?.size) || !(qty >= 1 && qty <= 10)) return null;
+        return {
+          sku: prod.sku,
+          name: prod.name,
+          size: i.size,
+          qty,
+          unitPricePln: prod.unitPricePln
+        };
+      })
+      .filter(Boolean);
 
     if (items.length === 0) {
       return jsonResponse({ error: 'Koszyk jest pusty.' }, 400);

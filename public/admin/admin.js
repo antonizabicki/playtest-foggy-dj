@@ -280,25 +280,25 @@
             </thead>
             <tbody>
               <tr>
-                <td><strong>FG-001</strong></td>
-                <td><strong>DRIVEN BY BASS TEE</strong> (280 GSM)</td>
+                <td><strong>FG-HAT</strong></td>
+                <td><strong>FOGGY HAT</strong> (6-Panel 320 GSM)</td>
+                <td>119 PLN</td>
+                <td>ONE SIZE</td>
+                <td><span class="status-pill status-paid">Opublikowany</span></td>
+              </tr>
+              <tr>
+                <td><strong>FG-HOD</strong></td>
+                <td><strong>FOGGY HOODIE</strong> (Bluza 480 GSM)</td>
+                <td>329 PLN</td>
+                <td>S, M, L, XL</td>
+                <td><span class="status-pill status-paid">Opublikowany</span></td>
+              </tr>
+              <tr>
+                <td><strong>FG-TEE</strong></td>
+                <td><strong>FOGGY TEE</strong> (Koszulka 280 GSM)</td>
                 <td>179 PLN</td>
                 <td>S, M, L, XL</td>
-                <td><span class="status-pill status-paid">Opublikowany (Drop 01)</span></td>
-              </tr>
-              <tr>
-                <td>FG-002</td>
-                <td>Slot Drop 02 (Wkrótce więcej)</td>
-                <td>—</td>
-                <td>—</td>
-                <td><span class="status-pill status-cancelled">Szkic / Zablokowany</span></td>
-              </tr>
-              <tr>
-                <td>FG-003</td>
-                <td>Slot Drop 02 (Wkrótce więcej)</td>
-                <td>—</td>
-                <td>—</td>
-                <td><span class="status-pill status-cancelled">Szkic / Zablokowany</span></td>
+                <td><span class="status-pill status-paid">Opublikowany</span></td>
               </tr>
             </tbody>
           </table>
@@ -372,7 +372,7 @@
         <tbody>
           ${list
             .map(o => {
-              const itemsText = (o.items || []).map(i => `${i.qty}× ${i.size}`).join(', ');
+              const itemsText = (o.items || []).map(i => `${i.qty}× ${i.name || i.sku || 'Produkt'} (${i.size})`).join(', ');
               return `
                 <tr>
                   <td>
