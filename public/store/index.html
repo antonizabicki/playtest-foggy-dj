@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/store/styles.css?v=9">
+  <link rel="stylesheet" href="/store/styles.css?v=11">
   <script type="importmap">
     {
       "imports": {
@@ -90,10 +90,71 @@
   </header>
 
   <main>
-    <!-- ── HERO: Clean airy 3D draped T-Shirt over foggy.dj yellow "STORE" ── -->
-    <section class="store-hero" aria-label="FoGGy Store" data-cursor="cursor-default">
+    <!-- ── HERO: Oversized 3D Streetwear T-Shirt over Liquid-Outline Yellow "STORE" ── -->
+    <section class="store-hero" id="store-hero" aria-label="FoGGy Store" data-cursor="cursor-default">
       <div class="hero-stage-3d">
-        <h1 class="hero-bg-word" aria-label="STORE">STORE</h1>
+        <!-- Giant "STORE" SVG with real-time liquid metaball cursor outline reveal -->
+        <h1 class="sr-only">STORE</h1>
+        <svg
+          id="store-liquid-svg"
+          class="hero-store-svg"
+          viewBox="0 0 1400 320"
+          preserveAspectRatio="xMidYMid meet"
+          aria-hidden="true"
+        >
+          <defs>
+            <filter id="liquid-goo" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+              <feGaussianBlur in="SourceGraphic" stdDeviation="16" result="blurred" />
+              <feColorMatrix
+                in="blurred"
+                mode="matrix"
+                values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 26 -11"
+                result="goo"
+              />
+              <feTurbulence
+                id="liquid-turbulence"
+                type="fractalNoise"
+                baseFrequency="0.011 0.014"
+                numOctaves="2"
+                seed="7"
+                result="noise"
+              />
+              <feDisplacementMap
+                in="goo"
+                in2="noise"
+                scale="28"
+                xChannelSelector="R"
+                yChannelSelector="G"
+              />
+            </filter>
+
+            <mask id="store-liquid-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1400" height="320">
+              <rect x="0" y="0" width="1400" height="320" fill="white" />
+              <g id="liquid-blobs" filter="url(#liquid-goo)"></g>
+            </mask>
+          </defs>
+
+          <!-- Underneath: crisp yellow outline revealed inside the liquid cursor pool -->
+          <text
+            class="hero-store-text hero-store-outline"
+            x="700"
+            y="172"
+            text-anchor="middle"
+            dominant-baseline="central"
+          >STORE</text>
+
+          <!-- On top: solid foggy.dj #feed01 yellow masked by the organic liquid blob -->
+          <text
+            class="hero-store-text hero-store-solid"
+            x="700"
+            y="172"
+            text-anchor="middle"
+            dominant-baseline="central"
+            mask="url(#store-liquid-mask)"
+          >STORE</text>
+        </svg>
+
+        <!-- Real 3D Oversized T-Shirt Canvas layered cleanly in front -->
         <div
           id="hero-3d-canvas"
           class="hero-3d-canvas"
@@ -109,7 +170,7 @@
       </a>
     </section>
 
-    <!-- ── STORE GRID: 3 Boxed Products (HAT, BLUZA, KOSZULKA) ────────────── -->
+    <!-- ── STORE GRID: 3 Clean Boxed Products (details live inside product modal) ── -->
     <section id="products" class="store-stage" aria-label="Produkty FoGGy Store" data-cursor="cursor-default">
       <div class="store-container">
         <div class="section-header">
@@ -120,8 +181,6 @@
           <div class="store-meta-strip">
             <span data-i18n="perk_1">WYSYŁKA 24H</span>
             <span class="meta-sep">//</span>
-            <span data-i18n="perk_2">INPOST &amp; DPD</span>
-            <span class="meta-sep">//</span>
             <span class="meta-hl" id="free-ship-perk">DARMOWA DOSTAWA OD 350 PLN</span>
           </div>
         </div>
@@ -130,7 +189,7 @@
       </div>
     </section>
 
-    <!-- ── Footer immediately below products (exact foggy.dj DNA) ─────────── -->
+    <!-- ── Exact foggy.dj Footer + Privacy Policy & Terms at the very bottom ── -->
     <footer class="store-footer" data-cursor="cursor-default">
       <div class="crosshair" style="top: 20px; left: 20px;"></div>
       <div class="crosshair" style="top: 20px; right: 20px;"></div>
@@ -146,17 +205,19 @@
         <a href="https://open.spotify.com/artist/1AQRJPiVB8j4ZZszn84t9w?si=bMQ1qomXT7-TKURHYIJN6g" target="_blank" rel="noopener" class="snappy">SPOTIFY</a>
       </div>
 
-      <div class="footer-policy-links">
-        <button type="button" class="snappy" data-open-info="sizing" data-i18n="pol_sizing">ROZMIARY</button>
-        <button type="button" class="snappy" data-open-info="shipping" data-i18n="pol_shipping">DOSTAWA I PŁATNOŚCI</button>
-        <button type="button" class="snappy" data-open-info="returns" data-i18n="pol_returns">ZWROTY</button>
-        <button type="button" class="snappy" data-open-info="terms" data-i18n="pol_terms">REGULAMIN</button>
-      </div>
-
       <div class="footer-bottom">
-        SECURE COMMS: <a href="mailto:foggydjcontact@gmail.com" class="yellow-link snappy">FOGGYDJCONTACT@GMAIL.COM</a><br>
-        // FOGGY OFFICIAL STORE //<br>
-        <a href="https://witrynaodzera.pl" target="_blank" rel="noopener" class="muted-link snappy">/// © 2026 WITRYNAODZERA™ ///</a>
+        <div>
+          SECURE COMMS: <a href="mailto:foggydjcontact@gmail.com" class="yellow-link snappy">FOGGYDJCONTACT@GMAIL.COM</a>
+        </div>
+        <div class="footer-eot">// END OF TRANSMISSION //</div>
+        <div class="footer-credit">
+          <a href="https://witrynaodzera.pl" target="_blank" rel="noopener" class="muted-link snappy">/// © 2026 WITRYNAODZERA™ ///</a>
+        </div>
+        <div class="footer-legal">
+          <button type="button" class="snappy" data-open-info="privacy" data-i18n="pol_privacy">POLITYKA PRYWATNOŚCI</button>
+          <span aria-hidden="true">·</span>
+          <button type="button" class="snappy" data-open-info="terms" data-i18n="pol_terms">REGULAMIN</button>
+        </div>
       </div>
     </footer>
   </main>
@@ -164,7 +225,7 @@
   <!-- Global Backdrop -->
   <div class="backdrop" id="backdrop"></div>
 
-  <!-- Product Quick-View Modal -->
+  <!-- Product Details Modal (all specs, description, size guide, sizes, Buy Now / Add to Bag) -->
   <div class="product-modal" id="product-modal" role="dialog" aria-modal="true" aria-labelledby="pm-title" data-cursor="cursor-default">
     <button type="button" class="modal-close-floating" data-close data-cursor-mode="cursor-warning" data-cursor-text="[ ZAMKNIJ ]" aria-label="Zamknij">✕</button>
     <div class="pm-layout" id="pm-content"></div>
@@ -189,7 +250,7 @@
     <div class="order-foot" id="order-foot"></div>
   </aside>
 
-  <!-- Info / Size Guide Modal -->
+  <!-- Legal / Size Guide Info Modal -->
   <div class="info-modal" id="info-modal" role="dialog" aria-modal="true" aria-labelledby="info-modal-title" data-cursor="cursor-default">
     <div class="order-head">
       <h2 class="order-head-title" id="info-modal-title">INFORMACJE</h2>
@@ -201,6 +262,6 @@
   <!-- Toast -->
   <div class="toast" id="toast" aria-live="polite"></div>
 
-  <script type="module" src="/store/app.js?v=10"></script>
+  <script type="module" src="/store/app.js?v=12"></script>
 </body>
 </html>

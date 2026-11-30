@@ -1,9 +1,9 @@
 /* ==========================================================================
-   FoGGy // STORE — Real 3D Hero + Clean Boxed Storefront Controller
+   FoGGy // STORE — Liquid STORE Outline + Oversized 3D Tee + Clean Storefront
    Products: HAT (FG-HAT), BLUZA (FG-HOD), KOSZULKA (FG-TEE)
    ========================================================================== */
 
-import { initHeroTee3D } from './tee3d.js?v=10';
+import { initHeroTee3D } from './tee3d.js?v=11';
 
 const EUR_RATE = 4.25;
 const FREE_SHIPPING_PLN = 350;
@@ -19,7 +19,6 @@ const PRODUCTS = [
     id: 'hat',
     index: '01',
     sku: 'FG-HAT',
-    gsm: '320 GSM',
     pricePln: 119,
     sizes: ['ONE SIZE'],
     defaultSize: 'ONE SIZE',
@@ -28,9 +27,7 @@ const PRODUCTS = [
       cardName: 'FOGGY HAT',
       shortName: 'HAT',
       cursorLabel: '[ ZOBACZ // HAT ]',
-      cardDesc: 'Czarna czapka 6-panel z ciężkiej bawełny szczotkowanej z wypukłym haftem 3D #FEED01.',
-      tags: ['320 GSM', 'HAFT 3D', 'ONE SIZE'],
-      desc: 'Czarna czapka 6-panel z grubo tkanej bawełny szczotkowanej. Minimalistyczny haft 3D z symbolem FoGGy w kolorze #FEED01 oraz metalowa klamra z regulacją obwodu.',
+      desc: 'Czarna czapka 6-panel z grubo tkanej bawełny szczotkowanej 320 GSM. Minimalistyczny haft 3D z symbolem FoGGy w kolorze #FEED01 oraz metalowa klamra z regulacją obwodu.',
       specs: [
         '100% ciężka bawełna czesana 320 GSM',
         'Haft 3D wysokiej gęstości (#FEED01)',
@@ -46,9 +43,7 @@ const PRODUCTS = [
       cardName: 'FOGGY HAT',
       shortName: 'HAT',
       cursorLabel: '[ VIEW // HAT ]',
-      cardDesc: 'Black 6-panel cap in heavyweight brushed cotton twill with raised #FEED01 3D embroidery.',
-      tags: ['320 GSM', '3D EMBROIDERY', 'ONE SIZE'],
-      desc: 'Black 6-panel cap crafted from heavy brushed cotton twill. Minimalist 3D FoGGy emblem embroidery in #FEED01 and matte metal clasp adjustment.',
+      desc: 'Black 6-panel cap crafted from heavy brushed cotton twill (320 GSM). Minimalist 3D FoGGy emblem embroidery in #FEED01 and matte metal clasp adjustment.',
       specs: [
         '100% heavyweight brushed cotton 320 GSM',
         'High-density 3D embroidery (#FEED01)',
@@ -65,7 +60,6 @@ const PRODUCTS = [
     id: 'hoodie',
     index: '02',
     sku: 'FG-HOD',
-    gsm: '480 GSM',
     pricePln: 329,
     sizes: ['S', 'M', 'L', 'XL'],
     defaultSize: 'L',
@@ -74,9 +68,7 @@ const PRODUCTS = [
       cardName: 'FOGGY HOODIE',
       shortName: 'BLUZA',
       cursorLabel: '[ ZOBACZ // BLUZA ]',
-      cardDesc: 'Ciężka bluza boxy z kapturem 480 GSM szyta w Polsce. Podwójny kaptur i sitodruk HD #FEED01.',
-      tags: ['480 GSM', 'BOXY FIT', 'POLSKA'],
-      desc: 'Ciężka bluza boxy z kapturem uszyta w Polsce z 100% bawełny pętelkowej 480 GSM. Obniżona linia ramion, podwójny kaptur i sitodruk HD #FEED01.',
+      desc: 'Ciężka bluza boxy z kapturem uszyta w Polsce z 100% bawełny pętelkowej 480 GSM. Obniżona linia ramion, podwójny kaptur i trwały sitodruk HD #FEED01.',
       specs: [
         '100% bawełna pętelkowa 480 GSM (Polska)',
         'Krój boxy oversized, podwójny kaptur',
@@ -92,8 +84,6 @@ const PRODUCTS = [
       cardName: 'FOGGY HOODIE',
       shortName: 'HOODIE',
       cursorLabel: '[ VIEW // HOODIE ]',
-      cardDesc: 'Heavyweight 480 GSM boxy hoodie made in Poland. Double-lined hood and #FEED01 HD print.',
-      tags: ['480 GSM', 'BOXY FIT', 'POLAND'],
       desc: 'Heavyweight boxy hoodie cut and sewn in Poland from 480 GSM 100% French terry cotton. Dropped shoulders, double-lined hood, and HD #FEED01 screenprint.',
       specs: [
         '100% 480 GSM French terry (Made in Poland)',
@@ -111,18 +101,15 @@ const PRODUCTS = [
     id: 'tee',
     index: '03',
     sku: 'FG-TEE',
-    gsm: '280 GSM',
     pricePln: 179,
     sizes: ['S', 'M', 'L', 'XL'],
     defaultSize: 'L',
-    image: null, // Populated live with crisp studio snapshot of the real 3D tee.glb
+    image: null, // Populated live with real 3D studio snapshot
     pl: {
       cardName: 'FOGGY TEE',
       shortName: 'KOSZULKA',
       cursorLabel: '[ ZOBACZ // KOSZULKA ]',
-      cardDesc: 'Ciężka koszulka boxy 280 GSM z grubym ściągaczem 2.8 cm i centralnym symbolem FoGGy #FEED01.',
-      tags: ['280 GSM', 'BOXY FIT', 'POLSKA'],
-      desc: 'Ciężki T-shirt o kroju boxy z 100% bawełny czesanej 280 GSM. Gruby ściągacz pod szyją 2.8 cm, obniżona linia ramion i trwały sitodruk HD #FEED01.',
+      desc: 'Ciężki męski T-shirt o kroju boxy oversized z 100% bawełny czesanej 280 GSM. Gruby ściągacz pod szyją 2.8 cm, obniżona linia ramion i centralny sitodruk HD #FEED01.',
       specs: [
         '100% bawełna czesana 280 GSM (Polska)',
         'Krój boxy oversized, gruby ściągacz 2.8 cm',
@@ -138,9 +125,7 @@ const PRODUCTS = [
       cardName: 'FOGGY TEE',
       shortName: 'T-SHIRT',
       cursorLabel: '[ VIEW // T-SHIRT ]',
-      cardDesc: 'Heavyweight 280 GSM boxy T-shirt with thick 2.8 cm ribbed collar and centered #FEED01 symbol.',
-      tags: ['280 GSM', 'BOXY FIT', 'POLAND'],
-      desc: 'Heavyweight boxy T-shirt crafted in Poland from 100% 280 GSM combed cotton. Structured 2.8 cm ribbed collar, dropped shoulders, and HD #FEED01 print.',
+      desc: 'Heavyweight men’s boxy oversized T-shirt crafted in Poland from 100% 280 GSM combed cotton. Structured 2.8 cm ribbed collar, dropped shoulders, and HD #FEED01 print.',
       specs: [
         '100% 280 GSM combed cotton (Made in Poland)',
         'Boxy oversized cut, 2.8 cm thick collar',
@@ -163,24 +148,17 @@ const I18N = {
     hero_cursor_3d: '[ OBRÓĆ ]',
     sec_title: 'KOLEKCJA',
     perk_1: 'WYSYŁKA 24H',
-    perk_2: 'INPOST & DPD',
     perk_free: (amt) => `DARMOWA DOSTAWA OD ${amt}`,
-    photo_soon: 'ZDJĘCIE PRODUKTU',
     in_stock: 'DOSTĘPNY',
-    zoom_hint: '[ PODGLĄD ↗ ]',
     tax_note: 'Zawiera VAT · Wysyłka 24h',
     size_label: 'ROZMIAR',
     size_guide_btn: 'TABELA ROZMIARÓW',
     card_buy_now: 'KUP TERAZ',
-    card_add_cart: '+ KOSZYK',
-    card_details: 'SZCZEGÓŁY I GALERIA [↗]',
     btn_add_cart: 'DODAJ DO KOSZYKA',
     btn_buy_now: 'KUP TERAZ [→]',
     close_cursor: '[ ZAMKNIJ ]',
     remove_cursor: '[ USUŃ ]',
-    pol_sizing: 'ROZMIARY',
-    pol_shipping: 'DOSTAWA I PŁATNOŚCI',
-    pol_returns: 'ZWROTY',
+    pol_privacy: 'POLITYKA PRYWATNOŚCI',
     pol_terms: 'REGULAMIN',
     order_title: 'KOSZYK',
     order_title_checkout: 'ZAMÓWIENIE',
@@ -267,26 +245,30 @@ const I18N = {
           <p>Regulacja obwodu głowy 54–61 cm (metalowa klamra z tyłu).</p>
         `
       },
-      shipping: {
-        title: 'DOSTAWA I PŁATNOŚCI',
+      privacy: {
+        title: 'POLITYKA PRYWATNOŚCI',
         html: `
-          <p><strong>Wysyłka 24h:</strong> Zamówienia złożone do 14:00 w dni robocze nadajemy tego samego dnia z Warszawy.</p>
-          <p><strong>Koszty:</strong> InPost Paczkomat 24/7 — 15 PLN, Kurier DPD — 19 PLN. Od 350 PLN dostawa jest darmowa.</p>
-          <p><strong>Płatności:</strong> BLIK, Apple Pay, Google Pay, karty płatnicze oraz Przelewy24.</p>
-        `
-      },
-      returns: {
-        title: 'ZWROTY I WYMIANY',
-        html: `
-          <p>Masz 14 dni kalendarzowych od odbioru przesyłki na zwrot lub wymianę rozmiaru bez podawania przyczyny.</p>
-          <p>Napisz na <a href="mailto:foggydjcontact@gmail.com" style="color:var(--yellow);text-decoration:underline;">foggydjcontact@gmail.com</a> podając numer zamówienia.</p>
+          <h4>1. ADMINISTRATOR DANYCH</h4>
+          <p>Administratorem danych osobowych przetwarzanych w sklepie internetowym FoGGy Store jest marka FoGGy. Kontakt w sprawach RODO: <a href="mailto:foggydjcontact@gmail.com" style="color:var(--yellow);text-decoration:underline;">foggydjcontact@gmail.com</a>.</p>
+          <h4>2. CEL I ZAKRES PRZETWARZANIA</h4>
+          <p>Dane osobowe (imię i nazwisko, e-mail, numer telefonu, adres dostawy lub kod Paczkomatu) przetwarzane są wyłącznie w celu realizacji zamówienia, obsługi płatności online (Przelewy24), nadania przesyłki (Furgonetka / InPost / DPD) oraz rozpatrywania zwrotów i reklamacji.</p>
+          <h4>3. PLIKI COOKIES I LOCALSTORAGE</h4>
+          <p>Strona wykorzystuje pamięć przeglądarki (localStorage) do zapamiętania zawartości koszyka, wybranego języka (PL/EN) oraz waluty (PLN/EUR). Nie prowadzimy inwazyjnego profilowania reklamowego.</p>
+          <h4>4. PRAWA UŻYTKOWNIKA</h4>
+          <p>Masz prawo dostępu do swoich danych, ich sprostowania, usunięcia lub ograniczenia przetwarzania. W tym celu napisz na adres <a href="mailto:foggydjcontact@gmail.com" style="color:var(--yellow);text-decoration:underline;">foggydjcontact@gmail.com</a>.</p>
         `
       },
       terms: {
         title: 'REGULAMIN SKLEPU',
         html: `
-          <p>Oficjalny sklep internetowy marki FoGGy. Wszystkie ceny są cenami brutto (zawierają VAT).</p>
-          <p>Kontakt: <a href="mailto:foggydjcontact@gmail.com" style="color:var(--yellow);text-decoration:underline;">foggydjcontact@gmail.com</a>.</p>
+          <h4>1. POSTANOWIENIA OGÓLNE</h4>
+          <p>Niniejszy regulamin określa zasady korzystania z oficjalnego sklepu internetowego FoGGy Store. Wszystkie podane ceny są cenami brutto (zawierają podatek VAT).</p>
+          <h4>2. ZAMÓWIENIA I PŁATNOŚCI</h4>
+          <p>Płatności realizowane są za pośrednictwem bezpiecznej bramki Przelewy24 (BLIK, Apple Pay, Google Pay, karty płatnicze, szybki przelew). Zamówienia złożone do 14:00 w dni robocze wysyłamy w ciągu 24 godzin z Warszawy.</p>
+          <h4>3. DOSTAWA</h4>
+          <p>Dostępne metody dostawy: InPost Paczkomat 24/7 (15 PLN) oraz Kurier DPD (19 PLN). Dla zamówień od 350 PLN dostawa jest darmowa.</p>
+          <h4>4. ZWROTY I REKLAMACJE</h4>
+          <p>Konsument ma prawo odstąpić od umowy i zwrócić lub wymienić produkt w ciągu 14 dni kalendarzowych od otrzymania przesyłki bez podawania przyczyny. Zgłoszenia przyjmujemy pod adresem <a href="mailto:foggydjcontact@gmail.com" style="color:var(--yellow);text-decoration:underline;">foggydjcontact@gmail.com</a>.</p>
         `
       }
     }
@@ -299,25 +281,18 @@ const I18N = {
     hero_cursor_3d: '[ DRAG ]',
     sec_title: 'COLLECTION',
     perk_1: '24H DISPATCH',
-    perk_2: 'INPOST & DPD',
     perk_free: (amt) => `FREE SHIPPING OVER ${amt}`,
-    photo_soon: 'PRODUCT PHOTO',
     in_stock: 'IN STOCK',
-    zoom_hint: '[ PREVIEW ↗ ]',
     tax_note: 'VAT included · Ships within 24h',
     size_label: 'SIZE',
     size_guide_btn: 'SIZE GUIDE',
     card_buy_now: 'BUY NOW',
-    card_add_cart: '+ BAG',
-    card_details: 'DETAILS & GALLERY [↗]',
     btn_add_cart: 'ADD TO BAG',
     btn_buy_now: 'BUY NOW [→]',
     close_cursor: '[ CLOSE ]',
     remove_cursor: '[ REMOVE ]',
-    pol_sizing: 'SIZING',
-    pol_shipping: 'SHIPPING & PAY',
-    pol_returns: 'RETURNS',
-    pol_terms: 'TERMS',
+    pol_privacy: 'PRIVACY POLICY',
+    pol_terms: 'TERMS & CONDITIONS',
     order_title: 'BAG',
     order_title_checkout: 'ORDER',
     order_sub_cart: 'Review your selected pieces before checkout',
@@ -403,26 +378,30 @@ const I18N = {
           <p>Adjustable circumference 54–61 cm with matte metal rear clasp.</p>
         `
       },
-      shipping: {
-        title: 'SHIPPING & PAYMENTS',
+      privacy: {
+        title: 'PRIVACY POLICY',
         html: `
-          <p><strong>24h Dispatch:</strong> Orders placed before 14:00 CET on business days ship the same day from Warsaw.</p>
-          <p><strong>Rates:</strong> InPost Locker — 15 PLN, DPD Courier — 19 PLN. Free shipping over 350 PLN / 82 EUR.</p>
-          <p><strong>Payments:</strong> BLIK, Apple Pay, Google Pay, Visa/Mastercard, and Przelewy24.</p>
-        `
-      },
-      returns: {
-        title: 'RETURNS & EXCHANGES',
-        html: `
-          <p>You have 14 calendar days from delivery to return or exchange your size with no questions asked.</p>
-          <p>Email <a href="mailto:foggydjcontact@gmail.com" style="color:var(--yellow);text-decoration:underline;">foggydjcontact@gmail.com</a> with your order number.</p>
+          <h4>1. DATA CONTROLLER</h4>
+          <p>Personal data collected in the FoGGy Store is controlled by FoGGy. Privacy inquiries: <a href="mailto:foggydjcontact@gmail.com" style="color:var(--yellow);text-decoration:underline;">foggydjcontact@gmail.com</a>.</p>
+          <h4>2. PURPOSE OF PROCESSING</h4>
+          <p>Your details (name, email, phone, shipping address or parcel locker code) are processed strictly to fulfill orders, process secure payments via Przelewy24, dispatch shipments via InPost/DPD, and handle returns or claims.</p>
+          <h4>3. STORAGE & COOKIES</h4>
+          <p>The store uses browser localStorage to persist your shopping bag, language (PL/EN), and currency (PLN/EUR) preferences.</p>
+          <h4>4. YOUR RIGHTS</h4>
+          <p>Under GDPR you may request access, correction, or deletion of your data at any time by contacting <a href="mailto:foggydjcontact@gmail.com" style="color:var(--yellow);text-decoration:underline;">foggydjcontact@gmail.com</a>.</p>
         `
       },
       terms: {
-        title: 'STORE TERMS',
+        title: 'TERMS & CONDITIONS',
         html: `
-          <p>Official online store of FoGGy. All displayed prices include VAT.</p>
-          <p>Support: <a href="mailto:foggydjcontact@gmail.com" style="color:var(--yellow);text-decoration:underline;">foggydjcontact@gmail.com</a>.</p>
+          <h4>1. GENERAL</h4>
+          <p>These terms govern purchases made in the official FoGGy Store. All prices include VAT.</p>
+          <h4>2. PAYMENTS & DISPATCH</h4>
+          <p>Payments are processed via Przelewy24 (BLIK, Apple Pay, Google Pay, Visa/Mastercard, bank transfer). Orders placed before 14:00 CET on business days dispatch within 24 hours from Warsaw.</p>
+          <h4>3. SHIPPING</h4>
+          <p>InPost Parcel Locker (15 PLN) and DPD Courier (19 PLN). Orders over 350 PLN / 82 EUR qualify for free shipping.</p>
+          <h4>4. RETURNS & CLAIMS</h4>
+          <p>You may return or exchange unworn items within 14 calendar days of delivery by emailing <a href="mailto:foggydjcontact@gmail.com" style="color:var(--yellow);text-decoration:underline;">foggydjcontact@gmail.com</a> with your order ID.</p>
         `
       }
     }
@@ -459,7 +438,6 @@ const state = {
   currency: localStorage.getItem('foggy_v3_currency') === 'EUR' ? 'EUR' : 'PLN',
   cart: normalizeCart(safeParse(localStorage.getItem('foggy_v4_cart') || localStorage.getItem('foggy_v3_cart'), [])),
   promo: localStorage.getItem('foggy_v3_promo') || '',
-  cardSizes: { hat: 'ONE SIZE', hoodie: 'L', tee: 'L' },
   activeProductId: null,
   modalViewIdx: 0,
   modalSize: 'L',
@@ -494,7 +472,6 @@ function showToast(msg) {
 
 function renderProductVisual(prod) {
   const lp = pLocale(prod);
-  const d = t();
   if (prod.image) {
     return `<img class="product-render-img" src="${prod.image}" alt="${lp.cardName}">`;
   }
@@ -502,96 +479,52 @@ function renderProductVisual(prod) {
     <div class="studio-placeholder">
       ${FOGGY_ICON_SVG}
       <div class="studio-placeholder-title">${lp.shortName}</div>
-      <div class="studio-placeholder-sub">${d.photo_soon} // ${prod.index}</div>
     </div>
   `;
 }
 
+// ── Clean Uncluttered 3-Product Cards (all details live inside product modal) ─
 function renderProductsGrid() {
   const d = t();
   const grid = document.getElementById('products-grid');
   grid.innerHTML = PRODUCTS.map(prod => {
     const lp = pLocale(prod);
-    const selSize = state.cardSizes[prod.id] || prod.defaultSize;
-    const isSingle = prod.sizes.length === 1;
     return `
-      <article class="product-card" data-card-id="${prod.id}">
-        <div
-          class="product-frame"
-          role="button"
-          tabindex="0"
-          data-open-product="${prod.id}"
-          data-cursor-mode="cursor-scan"
-          data-cursor-text="${lp.cursorLabel}"
-          aria-label="${lp.cardName}"
-        >
+      <article
+        class="product-card"
+        role="button"
+        tabindex="0"
+        data-open-product="${prod.id}"
+        data-cursor-mode="cursor-scan"
+        data-cursor-text="${lp.cursorLabel}"
+        aria-label="${lp.cardName} — ${fmt(prod.pricePln)}"
+      >
+        <div class="product-frame">
           <div class="frame-corner tl"></div>
           <div class="frame-corner tr"></div>
           <div class="frame-corner bl"></div>
           <div class="frame-corner br"></div>
-
-          <div class="frame-top-bar">
-            <span class="frame-index">${prod.index} // ${prod.sku}</span>
-            <span class="frame-stock-pill"><span class="status-dot"></span>${d.in_stock}</span>
-          </div>
-
           <div class="frame-visual">${renderProductVisual(prod)}</div>
-
-          <div class="frame-bottom-bar">
-            <span class="frame-gsm">${prod.gsm}</span>
-            <span class="frame-zoom-hint">${d.zoom_hint}</span>
-          </div>
         </div>
 
         <div class="product-body">
           <div class="product-head-row">
-            <div class="product-title-wrap">
-              <span class="product-sku">${prod.sku} // ${lp.shortName}</span>
-              <h3 class="product-name">${lp.cardName}</h3>
-            </div>
+            <h3 class="product-name">${lp.cardName}</h3>
             <div class="product-price">${fmt(prod.pricePln)}</div>
           </div>
-
-          <p class="product-desc">${lp.cardDesc}</p>
-
-          <div class="product-tags">
-            ${lp.tags.map(tag => `<span class="product-tag">${tag}</span>`).join('')}
-          </div>
-
-          <div class="card-size-block">
-            <div class="card-size-head">
-              <span>${d.size_label}: <strong>${selSize}</strong></span>
-              <button type="button" class="link-underline snappy" data-open-info="sizing">${d.size_guide_btn}</button>
-            </div>
-            <div class="card-size-row${isSingle ? ' single' : ''}">
-              ${prod.sizes.map(sz => `
-                <button
-                  type="button"
-                  class="card-size-btn snappy${sz === selSize ? ' active' : ''}"
-                  data-card-size="${prod.id}::${sz}"
-                >${sz}</button>
-              `).join('')}
-            </div>
-          </div>
-
-          <div class="card-actions">
-            <div class="card-actions-row">
-              <button type="button" class="card-btn-buy snappy" data-card-buy="${prod.id}">${d.card_buy_now}</button>
-              <button type="button" class="card-btn-cart snappy" data-card-add="${prod.id}">${d.card_add_cart}</button>
-            </div>
-            <button type="button" class="card-details-link snappy" data-open-product="${prod.id}">${d.card_details}</button>
-          </div>
+          <button type="button" class="card-btn-buy snappy" data-open-product="${prod.id}">${d.card_buy_now}</button>
         </div>
       </article>
     `;
   }).join('');
 }
 
+// ── Product Details Modal ─────────────────────────────────────────────────
 function openProductModal(productId) {
   const prod = findProductById(productId);
   state.activeProductId = prod.id;
   state.modalViewIdx = 0;
-  state.modalSize = state.cardSizes[prod.id] || prod.defaultSize;
+  state.modalSize = prod.defaultSize;
   state.modalQty = 1;
   renderProductModal();
   closeOverlays(false);
@@ -666,6 +599,7 @@ function renderProductModal() {
   `;
 }
 
+// ── Cart & Order Drawer ───────────────────────────────────────────────────
 function getTotals() {
   const d = t();
   let count = 0;
@@ -939,6 +873,132 @@ function renderOrderDrawer() {
   footEl.innerHTML = `<button type="button" class="btn-yellow snappy" data-close style="width:100%;">${d.done_close}</button>`;
 }
 
+// ── Liquid Organic Cursor Outline Effect on Hero "STORE" ──────────────────
+function initLiquidStoreText() {
+  const hero = document.getElementById('store-hero');
+  const svg = document.getElementById('store-liquid-svg');
+  const blobsGroup = document.getElementById('liquid-blobs');
+  const turb = document.getElementById('liquid-turbulence');
+  if (!hero || !svg || !blobsGroup) return;
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const BLOB_COUNT = 12;
+  const blobs = [];
+
+  for (let i = 0; i < BLOB_COUNT; i++) {
+    const el = document.createElementNS(SVG_NS, 'circle');
+    el.setAttribute('fill', 'black');
+    el.setAttribute('cx', '700');
+    el.setAttribute('cy', '160');
+    el.setAttribute('r', '0');
+    blobsGroup.appendChild(el);
+
+    blobs.push({
+      el,
+      x: 700,
+      y: 160,
+      r: 0,
+      // Unique organic phase/orbit per droplet so the merged liquid shape is always unique
+      phase: Math.random() * Math.PI * 2,
+      speed: 0.9 + Math.random() * 1.4,
+      orbitX: i === 0 ? 0 : (16 + i * 7.5) * (Math.random() * 0.5 + 0.75),
+      orbitY: i === 0 ? 0 : (12 + i * 4.5) * (Math.random() * 0.5 + 0.75),
+      baseRadius: i === 0 ? 96 : Math.max(28, 84 - i * 4.8)
+    });
+  }
+
+  let active = false;
+  let targetX = 700;
+  let targetY = 160;
+  let prevTargetX = 700;
+  let prevTargetY = 160;
+  let velocity = 0;
+  let presence = 0; // 0..1 smooth fade in/out
+
+  // Randomize noise seed on each page load so it's never identical
+  if (turb) turb.setAttribute('seed', String(Math.floor(Math.random() * 900) + 1));
+
+  function updatePointer(clientX, clientY) {
+    const heroRect = hero.getBoundingClientRect();
+    const insideHero =
+      clientX >= heroRect.left &&
+      clientX <= heroRect.right &&
+      clientY >= heroRect.top &&
+      clientY <= heroRect.bottom;
+
+    if (!insideHero) {
+      active = false;
+      return;
+    }
+
+    const svgRect = svg.getBoundingClientRect();
+    if (svgRect.width <= 0 || svgRect.height <= 0) return;
+
+    // Convert viewport pointer to SVG viewBox (1400 x 320) coordinates
+    const sx = ((clientX - svgRect.left) / svgRect.width) * 1400;
+    const sy = ((clientY - svgRect.top) / svgRect.height) * 320;
+
+    // Activate cleanly whenever cursor approaches or crosses the STORE band
+    const inBand = sy >= -140 && sy <= 460 && sx >= -120 && sx <= 1520;
+    active = inBand;
+    if (inBand) {
+      targetX = sx;
+      targetY = sy;
+    }
+  }
+
+  window.addEventListener('mousemove', e => updatePointer(e.clientX, e.clientY), { passive: true });
+  document.documentElement.addEventListener('mouseleave', () => { active = false; });
+
+  function tick(now) {
+    requestAnimationFrame(tick);
+    const tSec = now * 0.001;
+
+    // Smooth presence & pointer velocity (fast sweeping spreads the liquid across adjacent letters!)
+    presence += ((active ? 1 : 0) - presence) * (active ? 0.14 : 0.08);
+    const dx = targetX - prevTargetX;
+    const dy = targetY - prevTargetY;
+    prevTargetX = targetX;
+    prevTargetY = targetY;
+    const instVel = Math.hypot(dx, dy);
+    velocity += (Math.min(instVel, 95) - velocity) * 0.16;
+
+    // Continuously drift turbulence frequency slightly so the liquid edge evolves organically
+    if (turb && presence > 0.02) {
+      const fx = (0.0095 + Math.sin(tSec * 0.42) * 0.0022).toFixed(5);
+      const fy = (0.0125 + Math.cos(tSec * 0.37) * 0.0024).toFixed(5);
+      turb.setAttribute('baseFrequency', `${fx} ${fy}`);
+    }
+
+    const spreadFactor = 1 + Math.min(velocity * 0.014, 0.95);
+
+    for (let i = 0; i < BLOB_COUNT; i++) {
+      const b = blobs[i];
+      // First droplet follows cursor directly; trailing droplets chain behind with fluid spring lag
+      const leadX = i === 0 ? targetX : blobs[i - 1].x;
+      const leadY = i === 0 ? targetY : blobs[i - 1].y;
+      const followEase = i === 0 ? 0.24 : Math.max(0.085, 0.22 - i * 0.011);
+
+      // Organic swirling lobes so each blob stretches horizontally into neighboring letters
+      const wobbleX = Math.cos(tSec * b.speed + b.phase) * b.orbitX * spreadFactor;
+      const wobbleY = Math.sin(tSec * (b.speed * 0.85) + b.phase * 1.3) * b.orbitY * (0.85 + velocity * 0.004);
+
+      b.x += (leadX + wobbleX * 0.28 - b.x) * followEase;
+      b.y += (leadY + wobbleY * 0.28 - b.y) * followEase;
+
+      const pulse = 0.86 + 0.18 * Math.sin(tSec * (1.3 + b.speed * 0.4) + b.phase);
+      const targetR = presence * b.baseRadius * pulse * (0.94 + Math.min(velocity * 0.007, 0.48));
+      b.r += (targetR - b.r) * 0.18;
+
+      b.el.setAttribute('cx', b.x.toFixed(1));
+      b.el.setAttribute('cy', b.y.toFixed(1));
+      b.el.setAttribute('r', Math.max(0, b.r).toFixed(1));
+    }
+  }
+  requestAnimationFrame(tick);
+}
+
+// ── Overlays & Language ───────────────────────────────────────────────────
 const backdrop = document.getElementById('backdrop');
 
 function closeOverlays(hideBackdrop = true) {
@@ -1094,7 +1154,17 @@ function initCustomCursor() {
   }
 
   window.addEventListener('mousemove', e => { mouseX = e.clientX; mouseY = e.clientY; evaluateTarget(e.target); });
-  window.addEventListener('scroll', () => { if (mode === 'cursor-snappy') setCursorState('cursor-default', '', null); }, { passive: true });
+  window.addEventListener('scroll', () => {
+    const under = document.elementFromPoint(mouseX, mouseY);
+    if (under) evaluateTarget(under);
+    else setCursorState('cursor-default', '', null);
+  }, { passive: true });
+  document.addEventListener('click', () => {
+    requestAnimationFrame(() => {
+      const under = document.elementFromPoint(mouseX, mouseY);
+      if (under) evaluateTarget(under);
+    });
+  });
   document.addEventListener('mousedown', () => { clicking = true; cursor.classList.add('cursor-clicking'); });
   document.addEventListener('mouseup', () => { clicking = false; cursor.classList.remove('cursor-clicking'); });
   document.documentElement.addEventListener('mouseleave', () => { hidden = true; cursor.classList.add('cursor-hidden'); });
@@ -1105,36 +1175,27 @@ document.addEventListener('DOMContentLoaded', () => {
   initMatrix();
   initContextMenu();
   initCustomCursor();
+  initLiquidStoreText();
   applyAll();
 
-  // Initialize real 3D GLB T-shirt hero & receive crisp front studio snapshot for the TEE card
   initHeroTee3D(teeSnapshotUrl => {
     const tee = PRODUCTS.find(p => p.id === 'tee');
     if (tee && teeSnapshotUrl) {
       tee.image = teeSnapshotUrl;
       renderProductsGrid();
-      if (state.activeProductId === 'tee' && document.getElementById('product-modal').classList.contains('open')) {
-        renderProductModal();
-      }
-      if (document.getElementById('order-drawer').classList.contains('open')) {
-        renderOrderDrawer();
-      }
+      if (state.activeProductId === 'tee' && document.getElementById('product-modal').classList.contains('open')) renderProductModal();
+      if (document.getElementById('order-drawer').classList.contains('open')) renderOrderDrawer();
     }
   });
 
   document.querySelectorAll('[data-lang]').forEach(btn => btn.addEventListener('click', () => { state.lang = btn.dataset.lang; save(); applyAll(); }));
   document.querySelectorAll('[data-currency]').forEach(btn => btn.addEventListener('click', () => { state.currency = btn.dataset.currency; save(); applyAll(); }));
 
+  // Clicking any product card OR its "KUP TERAZ" button opens Product Details Modal
   const productsGrid = document.getElementById('products-grid');
   productsGrid.addEventListener('click', e => {
-    const sizeBtn = e.target.closest('[data-card-size]');
-    if (sizeBtn) { const [pid, sz] = sizeBtn.dataset.cardSize.split('::'); state.cardSizes[pid] = sz; renderProductsGrid(); return; }
-    const buyBtn = e.target.closest('[data-card-buy]');
-    if (buyBtn) { const prod = findProductById(buyBtn.dataset.cardBuy); addItem(prod.sku, state.cardSizes[prod.id] || prod.defaultSize, 1, 'checkout'); return; }
-    const addBtn = e.target.closest('[data-card-add]');
-    if (addBtn) { const prod = findProductById(addBtn.dataset.cardAdd); addItem(prod.sku, state.cardSizes[prod.id] || prod.defaultSize, 1, 'cart'); return; }
-    const openBtn = e.target.closest('[data-open-product]');
-    if (openBtn) openProductModal(openBtn.dataset.openProduct);
+    const openEl = e.target.closest('[data-open-product]');
+    if (openEl) openProductModal(openEl.dataset.openProduct);
   });
 
   productsGrid.addEventListener('keydown', e => {
@@ -1149,13 +1210,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const viewBtn = e.target.closest('[data-pm-view]');
     if (viewBtn) { state.modalViewIdx = Number(viewBtn.dataset.pmView); renderProductModal(); return; }
     const sizeBtn = e.target.closest('[data-pm-size]');
-    if (sizeBtn) {
-      state.modalSize = sizeBtn.dataset.pmSize;
-      if (state.activeProductId) state.cardSizes[state.activeProductId] = state.modalSize;
-      renderProductModal();
-      renderProductsGrid();
-      return;
-    }
+    if (sizeBtn) { state.modalSize = sizeBtn.dataset.pmSize; renderProductModal(); return; }
     if (e.target.closest('#pm-qty-minus')) { state.modalQty = Math.max(1, state.modalQty - 1); document.getElementById('pm-qty-val').textContent = state.modalQty; return; }
     if (e.target.closest('#pm-qty-plus')) { state.modalQty = Math.min(10, state.modalQty + 1); document.getElementById('pm-qty-val').textContent = state.modalQty; return; }
     if (e.target.closest('#pm-add-btn')) { const prod = findProductById(state.activeProductId); addItem(prod.sku, state.modalSize, state.modalQty, 'cart'); return; }
