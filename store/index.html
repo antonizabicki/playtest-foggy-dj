@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#030303">
+  <title>FoGGy // STORE — DROP 01: T-SHIRT</title>
+  <meta name="description" content="Oficjalny sklep FoGGy — Drop 01: Driven By Bass Oversized Tee 280 GSM oraz zapowiedź kolejnych pozycji #BALCONYBOY.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 546 381'%3E%3Cpath fill='%23feed01' d='M0,108.86l54.6,54.43H0v217.71h54.6v-217.71l54.6,54.43h109.29v-54.43H54.6V54.43h436.8v108.86h-163.89v54.43h109.29l54.6-54.43v217.71h54.6v-217.71h-54.6l54.6-54.43v-54.43L491.4,0H54.6L0,54.43v54.43Z'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/store/styles.css">
+</head>
+<body id="top">
+
+  <!-- Fast Brand Boot Preloader -->
+  <div id="preloader" aria-hidden="true">
+    <div class="preloader-logo">
+      <svg class="logo-base" viewBox="0 0 546 381">
+        <path d="M0,108.86l54.6,54.43H0v217.71h54.6v-217.71l54.6,54.43h109.29v-54.43H54.6V54.43h436.8v108.86h-163.89v54.43h109.29l54.6-54.43v217.71h54.6v-217.71h-54.6l54.6-54.43v-54.43L491.4,0H54.6L0,54.43v54.43Z"/>
+      </svg>
+      <svg class="logo-fill" viewBox="0 0 546 381">
+        <path d="M0,108.86l54.6,54.43H0v217.71h54.6v-217.71l54.6,54.43h109.29v-54.43H54.6V54.43h436.8v108.86h-163.89v54.43h109.29l54.6-54.43v217.71h54.6v-217.71h-54.6l54.6-54.43v-54.43L491.4,0H54.6L0,54.43v54.43Z"/>
+      </svg>
+    </div>
+    <div class="preloader-text" id="preloader-text">SYS.STORE // LOADING DROP_01...</div>
+  </div>
+
+  <!-- Persistent 60px Edge-to-Edge HUD Top Bar -->
+  <header class="hud-bar" role="banner">
+    <div class="hud-left">
+      <a href="#top" class="hud-brand-mark" aria-label="FoGGy Store">
+        <svg viewBox="0 0 546 381" aria-hidden="true">
+          <path d="M0,108.86l54.6,54.43H0v217.71h54.6v-217.71l54.6,54.43h109.29v-54.43H54.6V54.43h436.8v108.86h-163.89v54.43h109.29l54.6-54.43v217.71h54.6v-217.71h-54.6l54.6-54.43v-54.43L491.4,0H54.6L0,54.43v54.43Z"/>
+        </svg>
+      </a>
+
+      <nav class="hud-nav-links" aria-label="Nawigacja sklepu">
+        <a href="https://foggy.dj" target="_blank" rel="noopener" class="hud-link">FOGGY.DJ <span class="glyph">[↗]</span></a>
+        <a href="#capsule" class="hud-link"><span data-i18n="nav_spotlight">DROP 01 TEE</span> <span class="glyph">[01]</span></a>
+        <a href="#catalog" class="hud-link active"><span data-i18n="nav_catalog">KATALOG</span> <span class="glyph">[03]</span></a>
+        <a href="#lookbook" class="hud-link"><span data-i18n="nav_lookbook">LOOKBOOK</span> <span class="glyph">[02]</span></a>
+        <button type="button" class="hud-link" data-open-info="sizing"><span data-i18n="nav_sizing">ROZMIARY</span> <span class="glyph">[+]</span></button>
+      </nav>
+    </div>
+
+    <div class="hud-right">
+      <!-- Language Switcher (Marathon invert-to-yellow dropdown) -->
+      <div class="currency-wrap">
+        <button type="button" class="hud-utility-btn currency-trigger" id="lang-trigger" aria-expanded="false" aria-haspopup="listbox">
+          <span id="lang-label">PL</span> <span id="lang-arrow">[⌄]</span>
+        </button>
+        <div class="currency-menu" id="lang-menu" role="listbox" aria-label="Language selector">
+          <button type="button" class="currency-option selected" data-lang="pl"><span>POLSKI</span><span>PL</span></button>
+          <button type="button" class="currency-option" data-lang="en"><span>ENGLISH</span><span>EN</span></button>
+        </div>
+      </div>
+
+      <!-- Currency Switcher -->
+      <div class="currency-wrap">
+        <button type="button" class="hud-utility-btn currency-trigger" id="currency-trigger" aria-expanded="false" aria-haspopup="listbox">
+          <span id="currency-label">PLN</span> <span id="currency-arrow">[⌄]</span>
+        </button>
+        <div class="currency-menu" id="currency-menu" role="listbox" aria-label="Currency selector">
+          <button type="button" class="currency-option selected" data-currency="PLN"><span>PLN // ZŁOTY</span><span>ZŁ</span></button>
+          <button type="button" class="currency-option" data-currency="EUR"><span>EUR // EURO</span><span>€</span></button>
+        </div>
+      </div>
+
+      <button type="button" class="hud-cart-cta" id="open-cart-btn" aria-label="Cart">
+        <span class="hud-cart-count">
+          <span data-i18n="hud_cart">KOSZYK</span>
+          <span class="hud-cart-pill" id="hud-cart-badge">00</span>
+        </span>
+        <span class="hud-cart-total" id="hud-cart-total">0 PLN</span>
+      </button>
+
+      <button type="button" class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Menu" aria-expanded="false">☰</button>
+    </div>
+  </header>
+
+  <!-- Mobile Nav Drawer -->
+  <nav class="mobile-drawer" id="mobile-drawer" aria-label="Mobile menu">
+    <a href="#capsule" class="mobile-nav-link"><span data-i18n="nav_spotlight">DROP 01 TEE</span><span>[01]</span></a>
+    <a href="#catalog" class="mobile-nav-link"><span data-i18n="nav_catalog">KATALOG</span><span>[03]</span></a>
+    <a href="#lookbook" class="mobile-nav-link"><span data-i18n="nav_lookbook">LOOKBOOK</span><span>[02]</span></a>
+    <button type="button" class="mobile-nav-link" data-open-info="sizing"><span data-i18n="nav_sizing">ROZMIARY</span><span>[+]</span></button>
+    <button type="button" class="mobile-nav-link" data-open-info="shipping"><span data-i18n="footer_shipping">DOSTAWA I PŁATNOŚCI</span><span>[+]</span></button>
+    <a href="https://foggy.dj" target="_blank" rel="noopener"><span data-i18n="nav_mainsite">GŁÓWNA STRONA FOGGY.DJ</span><span>[↗]</span></a>
+  </nav>
+
+  <main>
+    <!-- ── 80/20 Asymmetric Hero Split (Marathon UX x FoGGy Moodboard) ──── -->
+    <section class="hero-split" aria-label="Drop 01 Hero">
+      <div class="hero-stage">
+        <video
+          id="hero-video"
+          class="hero-media"
+          src="https://foggy.dj/balcony.mp4"
+          poster="/assets/zdj-hero.jpg"
+          autoplay
+          loop
+          muted
+          playsinline
+          disablePictureInPicture
+        ></video>
+        <div class="hero-vignette"></div>
+
+        <div class="hero-topbar">
+          <div class="hero-telemetry">
+            <span class="status-dot"></span>
+            <span data-i18n-html="hero_telemetry">SYS.STORE // <strong>DROP_01 LIVE</strong> // WAW-RAD</span>
+          </div>
+          <div class="hero-media-controls">
+            <button type="button" class="media-ctrl-btn" id="hero-video-toggle" title="Pause / Play" aria-label="Pause or play background video">||</button>
+          </div>
+        </div>
+
+        <div class="hero-bottom">
+          <div class="hero-conversion-card">
+            <div class="hero-card-body">
+              <div class="hero-card-kicker">
+                <span>#BALCONYBOY_PROTOCOL // EDITION 2026</span>
+                <span data-i18n="hero_kicker_right">01 ITEM LIVE // WIĘCEJ WKRÓTCE</span>
+              </div>
+              <h1 class="hero-card-title matrix-text" id="hero-title" data-value="DROP 01: OVERSIZED TEE" data-i18n="hero_title">DROP 01: OVERSIZED TEE</h1>
+              <p class="hero-card-desc" data-i18n="hero_desc">
+                PIERWSZY ELEMENT KOLEKCJI FOGGY: HEAVYWEIGHT T-SHIRT 280 GSM Z GRAFIKĄ SOUNDWAVE #FEED01. KOLEJNE POZYCJE DROP 02 WKRÓTCE.
+              </p>
+            </div>
+            <div class="hero-card-footer">
+              <div class="hero-specs-strip">
+                <span data-i18n="spec_gsm">280 GSM COTTON</span>
+                <span data-i18n="spec_ship">WYSYŁKA 24H PL/EU</span>
+                <span data-i18n="spec_more">WKRÓTCE WIĘCEJ</span>
+              </div>
+              <a href="#capsule" class="hero-cta-inset" data-i18n="hero_cta">KUP T-SHIRT [↓]</a>
+            </div>
+          </div>
+
+          <div class="hero-floating-badge">
+            <span class="label" data-i18n="badge_status_label">STATUS KOLEKCJI</span>
+            <span class="val" data-i18n="badge_status_val">01 / 03 ODBLOKOWANE</span>
+            <span class="label" style="margin-top:4px;" data-i18n="badge_promo_label">KOD NA START</span>
+            <span class="val"><strong>BALCONY10</strong> (-10%)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right 20% (288px) Architectural Telemetry Rail -->
+      <aside class="hero-rail" aria-label="FoGGy telemetry">
+        <div class="rail-top">
+          <span class="crosshair"></span>
+          <span>SYS.VER 2.0 // STORE</span>
+          <span class="crosshair"></span>
+        </div>
+
+        <div class="rail-center">
+          <div class="rail-wordmark-wrap">
+            <div class="rail-wordmark">FOGGY</div>
+          </div>
+          <div class="rail-meta-col">
+            <span>OPERATIVE: <strong>GUSTAW JEZIERSKI</strong></span>
+            <span>BUILT ON FEELING. <strong>DRIVEN BY BASS.</strong></span>
+            <span>#FROMTHEFOGWERISE</span>
+          </div>
+        </div>
+
+        <div class="rail-bottom">
+          <div class="rail-coords">
+            <span>52°13'N 21°00'E</span>
+            <span>DROP 01/26</span>
+          </div>
+          <svg class="barcode-svg" viewBox="0 0 240 30" preserveAspectRatio="none" aria-hidden="true">
+            <g fill="#f0f0f0">
+              <rect x="0" y="0" width="4" height="30"/><rect x="7" y="0" width="2" height="30"/>
+              <rect x="12" y="0" width="6" height="30"/><rect x="22" y="0" width="2" height="30"/>
+              <rect x="27" y="0" width="3" height="30"/><rect x="34" y="0" width="7" height="30"/>
+              <rect x="44" y="0" width="2" height="30"/><rect x="50" y="0" width="4" height="30"/>
+              <rect x="58" y="0" width="2" height="30"/><rect x="64" y="0" width="8" height="30"/>
+              <rect x="76" y="0" width="2" height="30"/><rect x="81" y="0" width="4" height="30"/>
+              <rect x="89" y="0" width="3" height="30"/><rect x="96" y="0" width="6" height="30"/>
+              <rect x="106" y="0" width="2" height="30"/><rect x="112" y="0" width="5" height="30"/>
+              <rect x="121" y="0" width="2" height="30"/><rect x="127" y="0" width="7" height="30"/>
+              <rect x="138" y="0" width="3" height="30"/><rect x="145" y="0" width="2" height="30"/>
+              <rect x="151" y="0" width="6" height="30"/><rect x="161" y="0" width="2" height="30"/>
+              <rect x="167" y="0" width="4" height="30"/><rect x="175" y="0" width="7" height="30"/>
+              <rect x="186" y="0" width="2" height="30"/><rect x="192" y="0" width="3" height="30"/>
+              <rect x="199" y="0" width="5" height="30"/><rect x="208" y="0" width="2" height="30"/>
+              <rect x="214" y="0" width="8" height="30"/><rect x="226" y="0" width="2" height="30"/>
+              <rect x="232" y="0" width="4" height="30"/><rect x="238" y="0" width="2" height="30"/>
+            </g>
+          </svg>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ── Flagship T-Shirt Spotlight (Marathon Vertical-Rail Pattern) ───── -->
+    <section id="capsule" class="capsule-section" aria-label="Drop 01 Flagship T-Shirt">
+      <div class="capsule-rail" aria-hidden="true">
+        <span class="crosshair dark"></span>
+        <span class="capsule-rail-text" data-i18n="spotlight_rail">DROP 01 // FIRST PIECE</span>
+        <span class="crosshair dark"></span>
+      </div>
+
+      <div class="capsule-body">
+        <div class="capsule-stage">
+          <div class="capsule-visual corner-frame">
+            <div class="corner tl"></div><div class="corner tr"></div>
+            <div class="corner bl"></div><div class="corner br"></div>
+            <div class="capsule-visual-hud">
+              <span class="capsule-pill" id="capsule-badge">280 GSM</span>
+              <span class="capsule-pill" id="capsule-sku-pill">FG-001</span>
+            </div>
+            <img id="capsule-img" src="/assets/products/prod-tee.jpg" alt="FoGGy Driven By Bass Oversized Tee">
+          </div>
+
+          <div class="capsule-info">
+            <div>
+              <div class="capsule-progress-row">
+                <div class="capsule-segments" id="capsule-segments" role="tablist" aria-label="Widoki produktu"></div>
+                <div class="capsule-counter" id="capsule-counter"><strong>01</strong> / 03</div>
+              </div>
+
+              <div style="margin-top:24px;">
+                <div class="capsule-sku" id="capsule-category">APPAREL // DROP 01</div>
+                <h2 class="capsule-title matrix-text" id="capsule-title" data-value="DRIVEN BY BASS OVERSIZED TEE">DRIVEN BY BASS OVERSIZED TEE</h2>
+                <div class="capsule-price-line">
+                  <span class="capsule-price" id="capsule-price">179 PLN</span>
+                  <span class="capsule-stock-tag"><span class="status-dot"></span><span id="capsule-stock-text">DOSTĘPNY</span></span>
+                </div>
+                <p class="capsule-desc" id="capsule-desc"></p>
+
+                <div class="capsule-specs-mini" id="capsule-specs"></div>
+
+                <!-- Inline quick size picker right in the spotlight -->
+                <div style="margin-top:18px;">
+                  <div class="option-block-label">
+                    <span><span data-i18n="select_size_label">WYBIERZ ROZMIAR</span>: <strong id="spotlight-size-label">L</strong></span>
+                    <button type="button" class="inline-link-btn" data-open-info="sizing" data-i18n="size_guide_link">TABELA ROZMIARÓW [↗]</button>
+                  </div>
+                  <div class="capsule-size-inline" id="spotlight-sizes"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="capsule-actions-row">
+              <div class="capsule-cta-group">
+                <button type="button" class="btn-primary" id="capsule-quick-add" data-i18n="btn_add_cart">DODAJ DO KOSZYKA [+]</button>
+                <button type="button" class="btn-outline" id="capsule-view-details" data-i18n="btn_details">SZCZEGÓŁY [↗]</button>
+              </div>
+              <div class="capsule-arrows">
+                <button type="button" class="arrow-btn" id="capsule-prev" aria-label="Previous view">←</button>
+                <button type="button" class="arrow-btn" id="capsule-next" aria-label="Next view">→</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="capsule-strip" id="capsule-strip"></div>
+      </div>
+    </section>
+
+    <!-- ── Catalog Grid: T-Shirt + Telemetry Cell + Coming Soon Slots ───── -->
+    <section id="catalog" class="section-band" aria-label="Katalog Drop 01">
+      <div class="section-header-bar">
+        <div class="section-title-group">
+          <span class="section-num">01.</span>
+          <h2 class="section-heading matrix-text" id="catalog-heading" data-value="KATALOG // DROP 01" data-i18n="catalog_heading">KATALOG // DROP 01</h2>
+        </div>
+        <div class="section-meta-right">
+          <span><span data-i18n="catalog_live_label">DOSTĘPNE</span>: <strong id="catalog-count">01</strong> / 03</span>
+          <span class="crosshair muted"></span>
+          <span data-i18n="catalog_hint">KOLEJNE POZYCJE WKRÓTCE</span>
+        </div>
+      </div>
+
+      <!-- Sticky Filter Bar -->
+      <div class="filter-bar">
+        <div class="filter-tabs" id="filter-tabs" role="tablist" aria-label="Filtry statusu">
+          <button type="button" class="filter-tab active" data-cat="ALL"><span data-i18n="tab_all">WSZYSTKIE</span> <span class="cnt">[03]</span></button>
+          <button type="button" class="filter-tab" data-cat="LIVE"><span data-i18n="tab_live">DOSTĘPNE TERAZ</span> <span class="cnt">[01]</span></button>
+          <button type="button" class="filter-tab" data-cat="SOON"><span data-i18n="tab_soon">WKRÓTCE WIĘCEJ</span> <span class="cnt">[02]</span></button>
+        </div>
+
+        <div class="filter-controls">
+          <div style="font-size:0.68rem;color:var(--text-muted);letter-spacing:1.4px;display:flex;align-items:center;gap:8px;">
+            <span class="status-dot"></span>
+            <span data-i18n="batch_status_bar">DROP 01: T-SHIRT LIVE // DROP 02 W PRZYGOTOWANIU</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4-Column Marathon Grid: [T-Shirt] [Coming Soon #02] [Telemetry Manifest] [Coming Soon #03] -->
+      <div class="catalog-grid" id="catalog-grid"></div>
+    </section>
+
+    <!-- ── 2-Chapter Editorial Lookbook (Marathon Alternating Polarity) ──── -->
+    <section id="lookbook" class="section-band" aria-label="Lookbook #BALCONYBOY">
+      <div class="section-header-bar">
+        <div class="section-title-group">
+          <span class="section-num">02.</span>
+          <h2 class="section-heading matrix-text" data-value="LOOKBOOK // #BALCONYBOY">LOOKBOOK // #BALCONYBOY</h2>
+        </div>
+        <div class="section-meta-right">
+          <span data-i18n="lookbook_cities">11 MIAST // 2023–2026</span>
+          <span class="crosshair muted"></span>
+          <span>WARSAW · RADOM · NEW YORK</span>
+        </div>
+      </div>
+
+      <!-- Chapter 01: Light Card + Black Overhanging CTA (Links to T-Shirt) -->
+      <article class="lookbook-chapter">
+        <img class="lookbook-bg" src="/assets/zdj-hero.jpg" alt="FoGGy studio portrait with headphones" style="object-position: center 18%;">
+        <div class="lookbook-overlay"></div>
+        <div class="lookbook-index">
+          <span class="status-dot"></span>
+          <span>CHAPTER <strong>01</strong> // DRIVEN BY BASS</span>
+        </div>
+        <div class="lookbook-card light">
+          <div class="lookbook-kicker" data-i18n="lb1_kicker">280 GSM COMBED COTTON // DROP 01</div>
+          <h3 class="lookbook-title" data-i18n="lb1_title">BUILT ON FEELING. DRIVEN BY BASS.</h3>
+          <p class="lookbook-desc" data-i18n="lb1_desc">
+            PIERWSZY FIZYCZNY ELEMENT BRANDU FOGGY. CIĘŻKI BOXY T-SHIRT 280 GSM Z GEOMETRYCZNYM WYKRESEM FALI DŹWIĘKOWEJ #FEED01, ZAPROJEKTOWANY POD NOCNE SETY #BALCONYBOY I KLUBOWE SYSTEMY.
+          </p>
+          <button type="button" class="lookbook-overhang-cta" data-open-product="FG-001" data-i18n="lb1_cta">KUP: OVERSIZED TEE [↗]</button>
+        </div>
+      </article>
+
+      <!-- Chapter 02: Dark Card + Yellow Overhanging CTA (More Coming Soon) -->
+      <article class="lookbook-chapter">
+        <img class="lookbook-bg" src="/assets/zdj-akcja2.jpg" alt="FoGGy #BALCONYBOY open-air set" style="object-position: center 30%;">
+        <div class="lookbook-overlay"></div>
+        <div class="lookbook-index">
+          <span class="status-dot"></span>
+          <span data-i18n-html="lb2_index">CHAPTER <strong>02</strong> // WKRÓTCE WIĘCEJ</span>
+        </div>
+        <div class="lookbook-card dark">
+          <div class="lookbook-kicker" data-i18n="lb2_kicker">INCOMING TRANSMISSION // DROP 02</div>
+          <h3 class="lookbook-title" data-i18n="lb2_title">KOLEJNE POZYCJE W PRZYGOTOWANIU</h3>
+          <p class="lookbook-desc" data-i18n="lb2_desc">
+            T-SHIRT TO DOPIERO POCZĄTEK. PRACUJEMY NAD KOLEJNYMI ELEMENTAMI KOLEKCJI #BALCONYBOY — WKRÓTCE POJAWI SIĘ WIĘCEJ PRODUKTÓW W LIMITOWANYCH NAKŁADACH. ZAPISZ SIĘ, ŻEBY DOSTAĆ DOSTĘP PRZED PREMIERĄ.
+          </p>
+          <a href="#notify-section" class="lookbook-overhang-cta" data-i18n="lb2_cta">POWIADOM O NOWOŚCIACH [→]</a>
+        </div>
+      </article>
+    </section>
+
+    <!-- ── Drop 02 Early Access Terminal ─────────────────────────────────── -->
+    <section id="notify-section" class="notify-strip" aria-label="Drop 02 Early Access">
+      <div class="notify-left">
+        <span class="notify-kicker" data-i18n="notify_kicker">PROTOCOL // WKRÓTCE WIĘCEJ</span>
+        <h2 class="notify-title" data-i18n="notify_title">POWIADOMIENIE O KOLEJNYCH PRODUKTACH</h2>
+        <p class="notify-sub" data-i18n="notify_sub">ZAPISZ SIĘ NA LISTĘ OPERACYJNĄ — DAMY CI ZNAĆ 24H PRZED PREMIERĄ KOLEJNYCH ITEMÓW I ODBLOKUJEMY KOD -10% NA T-SHIRT DROP 01.</p>
+      </div>
+      <div class="notify-right">
+        <form class="notify-form" id="notify-form">
+          <input type="email" id="notify-email" placeholder="TWÓJ@EMAIL.COM" required aria-label="Email">
+          <button type="submit" class="btn-primary" data-i18n="notify_btn">ZAPISZ SIĘ [→]</button>
+        </form>
+        <div class="notify-feedback" id="notify-feedback" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ── Exposed 1px Matrix Footer (Marathon Grid x FoGGy Identity) ──────── -->
+  <footer class="matrix-footer" role="contentinfo">
+    <div class="footer-top-quote">
+      <span data-i18n-html="footer_top_left"><strong>#FROMTHEFOGWERISE</strong> // OFICJALNY SKLEP FOGGY</span>
+      <span>SECURE COMMS: <a href="mailto:foggydjcontact@gmail.com" style="color:var(--yellow);">FOGGYDJCONTACT@GMAIL.COM</a></span>
+    </div>
+
+    <div class="footer-grid">
+      <!-- Column 1: Numbered Social Channels -->
+      <div class="footer-col">
+        <div class="footer-col-header">
+          <span data-i18n="footer_channels">(06) | KANAŁY FOGGY</span>
+          <span class="crosshair muted"></span>
+        </div>
+        <div class="footer-channel-list">
+          <a href="https://www.instagram.com/foggy_dj" target="_blank" rel="noopener" class="footer-channel-link"><span>INSTAGRAM</span><span>[↗]</span></a>
+          <a href="https://www.tiktok.com/@foggy_dj" target="_blank" rel="noopener" class="footer-channel-link"><span>TIKTOK</span><span>[↗]</span></a>
+          <a href="https://www.youtube.com/@foggy_dj" target="_blank" rel="noopener" class="footer-channel-link"><span>YOUTUBE</span><span>[↗]</span></a>
+          <a href="https://soundcloud.com/foggy_dj" target="_blank" rel="noopener" class="footer-channel-link"><span>SOUNDCLOUD</span><span>[↗]</span></a>
+          <a href="https://open.spotify.com/artist/1AQRJPiVB8j4ZZszn84t9w?si=bMQ1qomXT7-TKURHYIJN6g" target="_blank" rel="noopener" class="footer-channel-link"><span>SPOTIFY</span><span>[↗]</span></a>
+          <a href="https://www.facebook.com/DJ.FoGGy.Official" target="_blank" rel="noopener" class="footer-channel-link"><span>FACEBOOK</span><span>[↗]</span></a>
+        </div>
+      </div>
+
+      <!-- Column 2: Hazard Graphic Block + Brand Spec -->
+      <div class="footer-col footer-hazard-col">
+        <div class="hazard-stripes" aria-hidden="true"></div>
+        <div class="footer-manifesto-box">
+          <div class="footer-manifesto-quote">,,BUILT ON FEELING. DRIVEN BY BASS.''</div>
+          <div class="footer-manifesto-meta">
+            OPERATIVE: GUSTAW JEZIERSKI<br>
+            ORIGIN: RADOM // HQ: WARSZAWA<br>
+            DROP MANIFEST: SN-FG2026-DRP01 // PLAYTEST ENVIRONMENT
+          </div>
+        </div>
+      </div>
+
+      <!-- Column 3: Store Utility Modals -->
+      <div class="footer-col">
+        <div class="footer-col-header">
+          <span data-i18n="footer_support">OBSŁUGA SKLEPU</span>
+          <span class="crosshair muted"></span>
+        </div>
+        <div>
+          <button type="button" class="footer-utility-link" data-open-info="shipping"><span data-i18n="footer_shipping">DOSTAWA I PŁATNOŚCI (24H)</span><span>[+]</span></button>
+          <button type="button" class="footer-utility-link" data-open-info="returns"><span data-i18n="footer_returns">ZWROTY I WYMIANY (14 DNI)</span><span>[+]</span></button>
+          <button type="button" class="footer-utility-link" data-open-info="sizing"><span data-i18n="footer_sizing">TABELA ROZMIARÓW (CM)</span><span>[+]</span></button>
+          <button type="button" class="footer-utility-link" data-open-info="terms"><span data-i18n="footer_terms">REGULAMIN PLAYTEST</span><span>[+]</span></button>
+          <a href="mailto:foggydjcontact@gmail.com" class="footer-utility-link"><span data-i18n="footer_contact">KONTAKT / BOOKING</span><span>[↗]</span></a>
+          <a href="https://foggy.dj" target="_blank" rel="noopener" class="footer-utility-link"><span data-i18n="footer_back">POWRÓT NA FOGGY.DJ</span><span>[↗]</span></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-bottom-strip">
+      <svg class="footer-wordmark-svg" viewBox="0 0 1000.13 346.13" aria-label="FoGGy">
+        <polygon points="76.92 153.99 153.91 153.99 153.91 115.53 38.46 115.53 76.92 153.99"/>
+        <polygon points="192.3 38.61 192.3 .15 38.46 .15 0 38.61 0 77.07 38.46 115.53 38.46 38.61 192.3 38.61"/>
+        <rect y="115.53" width="38.46" height="153.84"/>
+        <path d="M211.6,77.4l-38.46,38.46v115.38l38.46,38.46h115.38l38.46-38.46v-115.38l-38.46-38.46h-115.38ZM326.98,231.25h-115.38v-115.38h115.38v115.38Z"/>
+        <polygon points="461.59 115.38 461.59 153.84 538.52 153.84 500.06 115.38 461.59 115.38"/>
+        <polygon points="423.13 0 384.67 38.46 384.67 230.77 423.13 269.23 538.52 269.23 576.98 230.77 576.98 192.3 538.52 153.84 538.52 230.77 423.13 230.77 423.13 38.46 538.52 38.46 538.52 76.92 576.98 76.92 576.98 38.46 538.52 0 423.13 0"/>
+        <polygon points="634.67 0 596.21 38.46 596.21 230.77 634.67 269.23 750.05 269.23 788.51 230.77 788.51 192.3 750.05 153.84 750.05 230.77 634.67 230.77 634.67 38.46 750.05 38.46 750.05 76.92 788.51 76.92 788.51 38.46 750.05 0 634.67 0"/>
+        <polygon points="673.13 115.38 673.13 153.84 750.05 153.84 711.59 115.38 673.13 115.38"/>
+        <rect x="961.67" y="76.9" width="38.46" height="192.3"/>
+        <polygon points="846.29 230.75 884.75 269.21 961.67 269.21 923.21 230.75 846.29 230.75"/>
+        <polygon points="807.83 307.67 807.83 346.13 961.67 346.13 1000.13 307.67 961.67 269.21 961.67 307.67 807.83 307.67"/>
+        <polygon points="807.83 76.9 807.83 192.29 846.29 230.75 846.29 76.9 807.83 76.9"/>
+      </svg>
+
+      <div class="footer-legal-meta">
+        <span>PLAYTEST.FOGGY.DJ/STORE // END OF TRANSMISSION</span>
+        <a href="https://witrynaodzera.pl" target="_blank" rel="noopener">/// © 2026 WITRYNAODZERA™ ///</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Global Dim Backdrop -->
+  <div class="overlay-backdrop" id="overlay-backdrop"></div>
+
+  <!-- ── Product Detail Modal (PDP) ──────────────────────────────────────── -->
+  <div class="pdp-modal" id="pdp-modal" role="dialog" aria-modal="true" aria-labelledby="pdp-title">
+    <div class="pdp-media-pane corner-frame">
+      <div class="corner tl"></div><div class="corner tr"></div>
+      <div class="corner bl"></div><div class="corner br"></div>
+      <div class="pdp-img-stage" id="pdp-img-stage">
+        <img id="pdp-img" src="" alt="">
+      </div>
+      <div class="pdp-media-footer">
+        <span id="pdp-serial">SN-FG001-2026</span>
+        <span data-i18n="pdp_zoom_hint">KLIKNIJ ZDJĘCIE ABY POWIĘKSZYĆ [⌕]</span>
+      </div>
+    </div>
+
+    <div class="pdp-info-pane">
+      <div class="modal-header-row">
+        <div>
+          <div class="pdp-sku" id="pdp-sku">FG-001 // APPAREL</div>
+          <h2 class="pdp-title" id="pdp-title">DRIVEN BY BASS OVERSIZED TEE</h2>
+        </div>
+        <button type="button" class="modal-close-btn" data-close-all aria-label="Close">✕</button>
+      </div>
+
+      <div class="pdp-price-bar">
+        <span class="pdp-price" id="pdp-price">179 PLN</span>
+        <span class="capsule-stock-tag"><span class="status-dot"></span><span id="pdp-stock-text">DOSTĘPNY</span></span>
+      </div>
+
+      <p class="pdp-desc" id="pdp-desc"></p>
+
+      <div>
+        <div class="option-block-label">
+          <span><span data-i18n="pdp_colorway_label">WARIANT</span>: <strong id="pdp-color-label">PITCH BLACK</strong></span>
+        </div>
+        <div class="colorway-grid" id="pdp-colorways"></div>
+      </div>
+
+      <div>
+        <div class="option-block-label">
+          <span><span data-i18n="pdp_size_label">ROZMIAR</span>: <strong id="pdp-size-label">L</strong></span>
+          <button type="button" class="inline-link-btn" data-open-info="sizing" data-i18n="size_guide_link">TABELA ROZMIARÓW [↗]</button>
+        </div>
+        <div class="size-grid" id="pdp-sizes"></div>
+      </div>
+
+      <div class="pdp-buy-row">
+        <div class="qty-stepper" aria-label="Quantity">
+          <button type="button" id="pdp-qty-minus" aria-label="Decrease">−</button>
+          <span id="pdp-qty-val">1</span>
+          <button type="button" id="pdp-qty-plus" aria-label="Increase">+</button>
+        </div>
+        <button type="button" class="btn-primary" id="pdp-add-btn" data-i18n="btn_add_cart">DODAJ DO KOSZYKA [+]</button>
+      </div>
+
+      <button type="button" class="btn-outline" id="pdp-buy-now-btn" style="width:100%;" data-i18n="btn_fast_checkout">SZYBKI ZAKUP — PRZEJDŹ DO KASY [→]</button>
+
+      <div class="pdp-accordion" id="pdp-accordion"></div>
+    </div>
+  </div>
+
+  <!-- ── Slide-Over Tactical Cart Drawer ─────────────────────────────────── -->
+  <aside class="cart-drawer" id="cart-drawer" role="dialog" aria-modal="true" aria-label="Cart">
+    <div class="cart-head">
+      <h2 class="cart-head-title" id="cart-head-title">KOSZYK [00]</h2>
+      <button type="button" class="modal-close-btn" data-close-all aria-label="Close">✕</button>
+    </div>
+
+    <div class="shipping-progress">
+      <div class="shipping-progress-text" id="shipping-progress-text"></div>
+      <div class="shipping-bar-track"><div class="shipping-bar-fill" id="shipping-bar-fill"></div></div>
+    </div>
+
+    <div class="cart-items" id="cart-items"></div>
+
+    <div class="cart-foot">
+      <form class="promo-form" id="promo-form">
+        <input type="text" id="promo-input" placeholder="KOD RABATOWY (NP. BALCONY10)" aria-label="Promo code">
+        <button type="submit" data-i18n="promo_apply">UŻYJ</button>
+      </form>
+      <div class="promo-msg" id="promo-msg"></div>
+
+      <div class="cart-totals">
+        <div class="cart-total-row"><span data-i18n="cart_products">PRODUKTY</span><span id="cart-subtotal">0 PLN</span></div>
+        <div class="cart-total-row" id="cart-discount-row" style="display:none;"><span><span data-i18n="cart_discount">RABAT</span> (<span id="cart-discount-code"></span>)</span><span id="cart-discount-val" style="color:var(--yellow);">0 PLN</span></div>
+        <div class="cart-total-row"><span data-i18n="cart_shipping">DOSTAWA (SZAC.)</span><span id="cart-shipping">—</span></div>
+        <div class="cart-total-row grand"><span data-i18n="cart_total">RAZEM</span><span id="cart-grand">0 PLN</span></div>
+      </div>
+
+      <button type="button" class="btn-primary" id="checkout-open-btn" style="width:100%;" data-i18n="cart_checkout">PRZEJDŹ DO KASY [→]</button>
+    </div>
+  </aside>
+
+  <!-- ── Hardware-Tag Checkout Modal ─────────────────────────────────────── -->
+  <div class="hardware-modal" id="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title">
+    <div class="hw-head">
+      <h2 class="hw-title" id="checkout-title" data-i18n="co_title">KASA // PLAYTEST CHECKOUT</h2>
+      <button type="button" class="modal-close-btn" data-close-all aria-label="Close">✕</button>
+    </div>
+    <div class="hw-body" id="checkout-body"></div>
+    <div class="hw-footer">
+      <span>SN-FG2026-CHECKOUT</span>
+      <span data-i18n="co_demo_badge">TRYB PLAYTEST // DEMO</span>
+    </div>
+  </div>
+
+  <!-- ── Info / Size Guide Modal ─────────────────────────────────────────── -->
+  <div class="hardware-modal dark-modal" id="info-modal" role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
+    <div class="hw-head">
+      <h2 class="hw-title" id="info-modal-title">INFORMACJE</h2>
+      <button type="button" class="modal-close-btn" data-close-all aria-label="Close">✕</button>
+    </div>
+    <div class="hw-body" id="info-modal-body"></div>
+  </div>
+
+  <!-- Tactical Toast Notifications -->
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <script src="/store/app.js"></script>
+</body>
+</html>
