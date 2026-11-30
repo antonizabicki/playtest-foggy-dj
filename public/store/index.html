@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#030303">
   <title>FoGGy // STORE</title>
-  <meta name="description" content="Oficjalny sklep FoGGy — Hat, Bluza, Koszulka. Minimalistyczna kolekcja #BALCONYBOY.">
+  <meta name="description" content="Oficjalny sklep FoGGy — Hat, Bluza 480 GSM, Koszulka 280 GSM. Limitowana kolekcja #BALCONYBOY.">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 546 381'%3E%3Cpath fill='%23feed01' d='M0,108.86l54.6,54.43H0v217.71h54.6v-217.71l54.6,54.43h109.29v-54.43H54.6V54.43h436.8v108.86h-163.89v54.43h109.29l54.6-54.43v217.71h54.6v-217.71h-54.6l54.6-54.43v-54.43L491.4,0H54.6L0,54.43v54.43Z'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/store/styles.css?v=6">
+  <link rel="stylesheet" href="/store/styles.css?v=7">
 </head>
 <body id="top">
 
@@ -26,13 +26,14 @@
   <!-- Custom Right-Click Context Menu (foggy.dj DNA) -->
   <div id="custom-context-menu" class="custom-context-menu" role="menu">
     <a href="/" class="snappy">foggy.dj</a>
+    <a href="#products" class="snappy">store</a>
     <a href="https://www.instagram.com/foggy_dj" target="_blank" rel="noopener" class="snappy">instagram</a>
     <a href="https://www.tiktok.com/@foggy_dj" target="_blank" rel="noopener" class="snappy">tiktok</a>
     <a href="https://open.spotify.com/artist/1AQRJPiVB8j4ZZszn84t9w?si=bMQ1qomXT7-TKURHYIJN6g" target="_blank" rel="noopener" class="snappy">spotify</a>
     <a href="mailto:foggydjcontact@gmail.com" class="snappy">comms</a>
   </div>
 
-  <!-- Top Bar (minimalist HUD matching foggy.dj + sketch) -->
+  <!-- Top HUD Bar (zero-jump fixed-width switches + foggy.dj DNA) -->
   <header class="hud-nav" role="banner" data-cursor="cursor-default">
     <div class="hud-left">
       <a href="/" class="brand-wordmark snappy" aria-label="Powrót na foggy.dj">
@@ -61,7 +62,7 @@
     </a>
 
     <div class="hud-right">
-      <div class="inline-switch" role="group" aria-label="Language">
+      <div class="inline-switch lang-switch" role="group" aria-label="Language">
         <button type="button" data-lang="pl" class="active snappy">PL</button>
         <span aria-hidden="true">/</span>
         <button type="button" data-lang="en" class="snappy">EN</button>
@@ -74,19 +75,80 @@
       </div>
 
       <button type="button" class="hud-cart-btn snappy" id="open-order-btn" aria-label="Otwórz koszyk">
-        <span data-i18n="nav_cart">KOSZYK</span>
+        <span class="hud-cart-label" data-i18n="nav_cart">KOSZYK</span>
         <span class="hud-cart-count">[<span id="hud-count">0</span>]</span>
       </button>
     </div>
   </header>
 
   <main>
-    <!-- Minimalist 3-Product Store Stage (Hat, Bluza, Koszulka) -->
-    <section class="store-stage" aria-label="Produkty FoGGy Store" data-cursor="cursor-default">
-      <div class="products-grid" id="products-grid"></div>
+    <!-- ── HERO: Giant "STORE" Backdrop + Rotating Scroll-Reactive 3D T-Shirt ── -->
+    <section class="store-hero" aria-label="FoGGy Store 3D Hero" data-cursor="cursor-default">
+      <div class="crosshair" style="top: 24px; left: 24px;"></div>
+      <div class="crosshair" style="top: 24px; right: 24px;"></div>
+
+      <div class="hero-top-bar">
+        <div class="hero-kicker">
+          <span class="status-dot"></span>
+          <span data-i18n="hero_kicker">DROP 01 // #BALCONYBOY — OFICJALNY MERCH</span>
+        </div>
+        <div class="hero-telemetry">
+          <span data-i18n="hero_3d_hint">3D MOCKUP // SCROLL = OBRÓT</span>
+          <span class="hero-spin-badge" id="hero-spin-readout">↻ 1.0x</span>
+        </div>
+      </div>
+
+      <!-- Centerpiece: Giant STORE typography behind the 3D WebGL T-shirt -->
+      <div class="hero-stage-3d">
+        <h1 class="hero-bg-word" aria-label="STORE">STORE</h1>
+        <div
+          id="hero-3d-canvas"
+          class="hero-3d-canvas"
+          data-cursor-mode="cursor-scan"
+          data-cursor-text="[ 3D // OBRÓĆ ]"
+          aria-label="Interaktywny model 3D koszulki FoGGy"
+        ></div>
+      </div>
+
+      <div class="hero-bottom-bar">
+        <div class="hero-copy">
+          <div class="hero-copy-title" data-i18n="hero_sub_title">FOGGY OFFICIAL APPAREL // 2026</div>
+          <p class="hero-copy-desc" data-i18n="hero_sub_desc">
+            Limitowana kapsuła — ciężka bawełna szyta w Polsce, nadruk #FEED01 i wysyłka w 24h z Warszawy.
+          </p>
+        </div>
+
+        <div class="hero-actions">
+          <a href="#products" class="btn-yellow snappy" data-i18n="hero_cta">ZOBACZ KOLEKCJĘ [↓]</a>
+          <button type="button" class="btn-ghost snappy" data-open-info="sizing" data-i18n="pol_sizing">ROZMIARY</button>
+        </div>
+      </div>
     </section>
 
-    <!-- Footer immediately below the 3 products (exact foggy.dj DNA) -->
+    <!-- ── STORE GRID: 3 Full Boxed Products (HAT, BLUZA, KOSZULKA) ───────── -->
+    <section id="products" class="store-stage" aria-label="Produkty FoGGy Store" data-cursor="cursor-default">
+      <div class="store-container">
+        <div class="store-header">
+          <div class="store-header-left">
+            <span class="store-section-id">01 // DROP 01</span>
+            <h2 class="store-section-title matrix-text" data-value="KOLEKCJA FOGGY" data-i18n="sec_title">KOLEKCJA FOGGY</h2>
+          </div>
+          <div class="store-perks">
+            <span data-i18n="perk_1">WYSYŁKA 24H</span>
+            <span class="perk-sep">/</span>
+            <span data-i18n="perk_2">INPOST &amp; DPD</span>
+            <span class="perk-sep">/</span>
+            <span data-i18n="perk_3">BLIK · P24 · APPLE PAY</span>
+            <span class="perk-sep">/</span>
+            <span class="perk-hl" id="free-ship-perk">DARMOWA DOSTAWA OD 350 PLN</span>
+          </div>
+        </div>
+
+        <div class="products-grid" id="products-grid"></div>
+      </div>
+    </section>
+
+    <!-- ── Footer immediately below the 3 products (exact foggy.dj DNA) ───── -->
     <footer class="store-footer" data-cursor="cursor-default">
       <div class="crosshair" style="top: 20px; left: 20px;"></div>
       <div class="crosshair" style="top: 20px; right: 20px;"></div>
@@ -120,7 +182,7 @@
   <!-- Global Backdrop -->
   <div class="backdrop" id="backdrop"></div>
 
-  <!-- Minimalist Product Quick-View Modal -->
+  <!-- Product Quick-View Modal -->
   <div class="product-modal" id="product-modal" role="dialog" aria-modal="true" aria-labelledby="pm-title" data-cursor="cursor-default">
     <button type="button" class="modal-close-floating" data-close data-cursor-mode="cursor-warning" data-cursor-text="[ ZAMKNIJ ]" aria-label="Zamknij">✕</button>
     <div class="pm-layout" id="pm-content"></div>
@@ -157,6 +219,6 @@
   <!-- Toast -->
   <div class="toast" id="toast" aria-live="polite"></div>
 
-  <script src="/store/app.js?v=6"></script>
+  <script type="module" src="/store/app.js?v=7"></script>
 </body>
 </html>
