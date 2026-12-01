@@ -1069,27 +1069,27 @@ function initLiquidStoreText() {
     document.fonts.ready.then(() => rebuildWordTextures());
   }
 
-  // 14 smooth Gaussian metaballs: big soft core + 5 rounded lobes + 8 lively playful droplets (zero sharp edges!)
+  // 14 smooth Gaussian metaballs scaled ~1.30x uniformly (keeps exact same smooth lava-lamp proportions, just larger!)
   const seedOffset = Math.random() * 100;
   const lobesBuf = new Float32Array(MAX_LOBES * 4);
   const lobeSpecs = [
     // Core
-    { r: 0.145, w: 0.68, orbitX: 0.012, orbitY: 0.008, freq: 0.95, phase: 0.0, lag: false },
+    { r: 0.190, w: 0.68, orbitX: 0.016, orbitY: 0.011, freq: 0.95, phase: 0.0, lag: false },
     // 5 lush medium rounded arms shaping the big silhouette
-    { r: 0.125, w: 0.56, orbitX: 0.115, orbitY: 0.062, freq: 1.25, phase: 0.7, lag: false },
-    { r: 0.118, w: 0.55, orbitX: 0.125, orbitY: 0.058, freq: 1.12, phase: 2.0, lag: false },
-    { r: 0.112, w: 0.54, orbitX: 0.105, orbitY: 0.076, freq: 1.42, phase: 3.3, lag: true },
-    { r: 0.108, w: 0.54, orbitX: 0.118, orbitY: 0.070, freq: 1.30, phase: 4.5, lag: true },
-    { r: 0.102, w: 0.54, orbitX: 0.132, orbitY: 0.052, freq: 1.55, phase: 5.7, lag: false },
+    { r: 0.163, w: 0.56, orbitX: 0.150, orbitY: 0.081, freq: 1.25, phase: 0.7, lag: false },
+    { r: 0.154, w: 0.55, orbitX: 0.163, orbitY: 0.076, freq: 1.12, phase: 2.0, lag: false },
+    { r: 0.146, w: 0.54, orbitX: 0.137, orbitY: 0.099, freq: 1.42, phase: 3.3, lag: true },
+    { r: 0.141, w: 0.54, orbitX: 0.154, orbitY: 0.091, freq: 1.30, phase: 4.5, lag: true },
+    { r: 0.133, w: 0.54, orbitX: 0.172, orbitY: 0.068, freq: 1.55, phase: 5.7, lag: false },
     // 8 smaller lively rounded bumps & satellite droplets weaving in and out with creamy liquid necks
-    { r: 0.076, w: 0.68, orbitX: 0.175, orbitY: 0.085, freq: 1.68, phase: 0.4, lag: false },
-    { r: 0.072, w: 0.68, orbitX: 0.165, orbitY: 0.098, freq: 1.88, phase: 1.3, lag: false },
-    { r: 0.068, w: 0.68, orbitX: 0.192, orbitY: 0.074, freq: 1.58, phase: 2.4, lag: true },
-    { r: 0.064, w: 0.70, orbitX: 0.155, orbitY: 0.108, freq: 2.04, phase: 3.5, lag: false },
-    { r: 0.060, w: 0.70, orbitX: 0.205, orbitY: 0.090, freq: 1.82, phase: 4.6, lag: true },
-    { r: 0.056, w: 0.72, orbitX: 0.182, orbitY: 0.112, freq: 2.20, phase: 5.4, lag: false },
-    { r: 0.052, w: 0.72, orbitX: 0.215, orbitY: 0.066, freq: 1.95, phase: 1.9, lag: false },
-    { r: 0.048, w: 0.74, orbitX: 0.168, orbitY: 0.118, freq: 2.35, phase: 3.9, lag: true }
+    { r: 0.099, w: 0.68, orbitX: 0.228, orbitY: 0.111, freq: 1.68, phase: 0.4, lag: false },
+    { r: 0.094, w: 0.68, orbitX: 0.215, orbitY: 0.128, freq: 1.88, phase: 1.3, lag: false },
+    { r: 0.089, w: 0.68, orbitX: 0.250, orbitY: 0.096, freq: 1.58, phase: 2.4, lag: true },
+    { r: 0.083, w: 0.70, orbitX: 0.202, orbitY: 0.141, freq: 2.04, phase: 3.5, lag: false },
+    { r: 0.078, w: 0.70, orbitX: 0.267, orbitY: 0.117, freq: 1.82, phase: 4.6, lag: true },
+    { r: 0.073, w: 0.72, orbitX: 0.237, orbitY: 0.146, freq: 2.20, phase: 5.4, lag: false },
+    { r: 0.068, w: 0.72, orbitX: 0.280, orbitY: 0.086, freq: 1.95, phase: 1.9, lag: false },
+    { r: 0.063, w: 0.74, orbitX: 0.219, orbitY: 0.154, freq: 2.35, phase: 3.9, lag: true }
   ];
 
   let pointerActive = false;
