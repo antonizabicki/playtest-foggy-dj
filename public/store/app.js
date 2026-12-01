@@ -885,7 +885,7 @@ function initLiquidStoreText() {
     canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true });
   if (!gl) return;
 
-  const MAX_LOBES = 10;
+  const MAX_LOBES = 14;
 
   const vsSource = `
     attribute vec2 aPos;
@@ -908,30 +908,13 @@ function initLiquidStoreText() {
     uniform float uPresence;
     uniform vec4 uLobes[${MAX_LOBES}]; // xy = pos in [0..aspect, 0..1], z = radius, w = weight
 
-    // Diffeomorphic fluid warp (Jacobian < 0.52): guarantees silky rounded bends, zero sharp cusps or pinches
-    vec2 liquidWarp(vec2 p, float t) {
-      // Octave 1: generous sweeping liquid S-curves & rounded bays
-      vec2 q1 = p * 5.8 + uSeed;
-      vec2 w1 = vec2(
-        sin(q1.x * 1.15 + t * 1.15 + cos(q1.y * 1.35 - t * 0.95)),
-        cos(q1.y * 1.25 - t * 1.05 + sin(q1.x * 1.3 + t * 0.9))
-      );
-
-      // Octave 2: playful rounded lobes & curvy waves (gently domain-warped by octave 1)
-      vec2 q2 = p * 11.2 + w1 * 1.15 - uSeed * 0.65;
-      vec2 w2 = vec2(
-        sin(q2.x * 1.1 - q2.y * 0.85 + t * 1.55 + cos(q2.y * 1.35 + t * 1.2)),
-        cos(q2.y * 1.15 + q2.x * 0.8 - t * 1.45 + sin(q2.x * 1.3 - t * 1.1))
-      );
-
-      // Octave 3: gentle silky mini-ripples (strictly smooth, never jagged)
-      vec2 q3 = p * 18.0 + w2 * 0.85;
-      vec2 w3 = vec2(
-        sin(q3.x + cos(q3.y * 1.15 - t * 1.8) + t * 1.85),
-        cos(q3.y + sin(q3.x * 1.15 + t * 1.7) - t * 1.75)
-      );
-
-      return w1 * 0.042 + w2 * 0.016 + w3 * 0.0045;
+    // Ultra-gentle low-frequency drift only (Jacobian < 0.06 -> mathematically 100% smooth, ZERO sharp kinks ever)
+    vec2 gentleFlow(vec2 p, float t) {
+      vec2 q = p * 3.4 + uSeed;
+      return vec2(
+        sin(q.y + t * 1.15) + 0.45 * cos(q.x * 1.3 - t * 0.9),
+        cos(q.x - t * 1.05) + 0.45 * sin(q.y * 1.3 + t * 0.95)
+      ) * 0.012;
     }
 
     void main() {
@@ -946,9 +929,9 @@ function initLiquidStoreText() {
       vec4 outlineCol = texture2D(uOutlineTex, texUv);
       float aspect = uRes.x / max(uRes.y, 1.0);
       vec2 p = vec2(texUv.x * aspect, texUv.y);
-      vec2 wp = p + liquidWarp(p, uTime);
+      vec2 wp = p + gentleFlow(p, uTime);
 
-      // Creamy quadratic metaball kernel: silky rounded surface-tension bridges & soft droplet merges
+      // Pure C-infinity smooth Gaussian metaballs: buttery surface-tension necks, 100% rounded curves always
       float field = 0.0;
       for (int i = 0; i < ${MAX_LOBES}; i++) {
         vec4 lb = uLobes[i];
@@ -956,24 +939,11 @@ function initLiquidStoreText() {
         if (R <= 0.001) continue;
         vec2 d = (wp - lb.xy) / R;
         float d2 = dot(d, d);
-        if (d2 < 1.0) {
-          float w = 1.0 - d2;
-          field += (w * w) * lb.w;
-        }
+        field += exp(-d2 * 1.85) * lb.w;
       }
 
-      // Smooth medium-wave fluid undulation along the outer contour (rounded scallops, zero sharp spikes)
-      vec2 center = uLobes[0].xy;
-      float distC = length(p - center);
-      float ringBand = smoothstep(0.06, 0.17, distC) * (1.0 - smoothstep(0.28, 0.44, distC));
-      float smoothWave =
-        sin(wp.x * 15.5 + sin(wp.y * 13.5 - uTime * 1.55) + uTime * 1.7) *
-        cos(wp.y * 14.5 + cos(wp.x * 12.5 + uTime * 1.4) - uTime * 1.5);
-
-      field += smoothWave * 0.072 * ringBand * uPresence;
-
-      // Silky, softly rounded fluid edge transition (no harsh razor cut or aliasing)
-      float liquidMask = smoothstep(0.415, 0.478, field);
+      // Soft, glossy, silky-smooth liquid boundary (zero jaggedness, zero hard cuts)
+      float liquidMask = smoothstep(0.49, 0.56, field);
       gl_FragColor = mix(solidCol, outlineCol, liquidMask);
     }
   `;
@@ -1099,23 +1069,27 @@ function initLiquidStoreText() {
     document.fonts.ready.then(() => rebuildWordTextures());
   }
 
-  // 10 focal metaball lobes: big silky core + rounded organic arms + orbiting glossy droplets
+  // 14 smooth Gaussian metaballs: big soft core + 5 rounded lobes + 8 lively playful droplets (zero sharp edges!)
   const seedOffset = Math.random() * 100;
   const lobesBuf = new Float32Array(MAX_LOBES * 4);
   const lobeSpecs = [
     // Core
-    { r: 0.21, w: 0.72, orbitX: 0.012, orbitY: 0.008, freq: 1.0, phase: 0.0, lag: false },
-    // Wide organic rounded arms
-    { r: 0.172, w: 0.56, orbitX: 0.148, orbitY: 0.072, freq: 1.32, phase: 0.8, lag: false },
-    { r: 0.166, w: 0.55, orbitX: 0.158, orbitY: 0.068, freq: 1.18, phase: 2.3, lag: false },
-    { r: 0.156, w: 0.54, orbitX: 0.128, orbitY: 0.086, freq: 1.54, phase: 3.7, lag: true },
-    { r: 0.148, w: 0.52, orbitX: 0.142, orbitY: 0.078, freq: 1.38, phase: 5.0, lag: true },
-    // Rounded satellite droplets that merge and pinch off smoothly like liquid mercury
-    { r: 0.118, w: 0.64, orbitX: 0.228, orbitY: 0.096, freq: 1.76, phase: 0.3, lag: false },
-    { r: 0.112, w: 0.62, orbitX: 0.218, orbitY: 0.108, freq: 1.98, phase: 1.7, lag: false },
-    { r: 0.105, w: 0.62, orbitX: 0.242, orbitY: 0.085, freq: 1.65, phase: 2.9, lag: true },
-    { r: 0.098, w: 0.64, orbitX: 0.198, orbitY: 0.115, freq: 2.18, phase: 4.2, lag: false },
-    { r: 0.092, w: 0.64, orbitX: 0.248, orbitY: 0.098, freq: 1.9, phase: 5.5, lag: true }
+    { r: 0.145, w: 0.68, orbitX: 0.012, orbitY: 0.008, freq: 0.95, phase: 0.0, lag: false },
+    // 5 lush medium rounded arms shaping the big silhouette
+    { r: 0.125, w: 0.56, orbitX: 0.115, orbitY: 0.062, freq: 1.25, phase: 0.7, lag: false },
+    { r: 0.118, w: 0.55, orbitX: 0.125, orbitY: 0.058, freq: 1.12, phase: 2.0, lag: false },
+    { r: 0.112, w: 0.54, orbitX: 0.105, orbitY: 0.076, freq: 1.42, phase: 3.3, lag: true },
+    { r: 0.108, w: 0.54, orbitX: 0.118, orbitY: 0.070, freq: 1.30, phase: 4.5, lag: true },
+    { r: 0.102, w: 0.54, orbitX: 0.132, orbitY: 0.052, freq: 1.55, phase: 5.7, lag: false },
+    // 8 smaller lively rounded bumps & satellite droplets weaving in and out with creamy liquid necks
+    { r: 0.076, w: 0.68, orbitX: 0.175, orbitY: 0.085, freq: 1.68, phase: 0.4, lag: false },
+    { r: 0.072, w: 0.68, orbitX: 0.165, orbitY: 0.098, freq: 1.88, phase: 1.3, lag: false },
+    { r: 0.068, w: 0.68, orbitX: 0.192, orbitY: 0.074, freq: 1.58, phase: 2.4, lag: true },
+    { r: 0.064, w: 0.70, orbitX: 0.155, orbitY: 0.108, freq: 2.04, phase: 3.5, lag: false },
+    { r: 0.060, w: 0.70, orbitX: 0.205, orbitY: 0.090, freq: 1.82, phase: 4.6, lag: true },
+    { r: 0.056, w: 0.72, orbitX: 0.182, orbitY: 0.112, freq: 2.20, phase: 5.4, lag: false },
+    { r: 0.052, w: 0.72, orbitX: 0.215, orbitY: 0.066, freq: 1.95, phase: 1.9, lag: false },
+    { r: 0.048, w: 0.74, orbitX: 0.168, orbitY: 0.118, freq: 2.35, phase: 3.9, lag: true }
   ];
 
   let pointerActive = false;
