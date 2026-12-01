@@ -77,7 +77,7 @@ function smoothstep(edge0, edge1, x) {
   return t * t * (3 - 2 * t);
 }
 
-// Sculpt loaded male tee once on load into a boxy drop-shoulder men's oversized streetwear cut
+// Sculpt loaded male tee cleanly into a boxy oversized men's cut (keeping sleeve cuffs 100% airtight & intact)
 function sculptOversizedStreetFit(geometry) {
   geometry.computeBoundingBox();
   const box = geometry.boundingBox;
@@ -95,18 +95,14 @@ function sculptOversizedStreetFit(geometry) {
     const ny = (y - minY) / height;
     const nx = Math.abs(x) / maxAbsX;
 
-    const lowerTorso = 1 - smoothstep(0.18, 0.72, ny);
+    // Smooth boxy widening of the waist/torso without distorting sleeve cuff geometry
+    const torsoMask = 1 - smoothstep(0.55, 0.85, nx);
+    const lowerTorso = 1 - smoothstep(0.16, 0.72, ny);
     const waistRegion = Math.exp(-Math.pow((ny - 0.34) / 0.24, 2));
-    x *= 1.13 + lowerTorso * 0.08 + waistRegion * 0.08;
 
-    const sleeveMask = smoothstep(0.46, 0.78, nx) * smoothstep(0.32, 0.62, ny);
-    if (sleeveMask > 0.001) {
-      x += Math.sign(x) * sleeveMask * 0.036;
-      y -= sleeveMask * 0.042;
-      z *= 1 + sleeveMask * 0.14;
-    }
+    x *= 1.12 + (lowerTorso * 0.065 + waistRegion * 0.065) * torsoMask;
+    z *= 1.07 + (lowerTorso * 0.05 + waistRegion * 0.04) * torsoMask;
 
-    z *= 1.07 + lowerTorso * 0.06 + waistRegion * 0.05;
     pos.setXYZ(i, x, y, z);
   }
 
@@ -115,7 +111,7 @@ function sculptOversizedStreetFit(geometry) {
   geometry.computeBoundingBox();
 }
 
-// Realistic normal-directed cotton drapery & air-brush creases (zero rubbery stretching!)
+// Realistic subtle cotton creases strictly on smooth body faces (cuffs/hem edges stay 100% locked & watertight!)
 function attachClothShader(material, sharedUniforms) {
   material.onBeforeCompile = shader => {
     shader.uniforms.uTime = sharedUniforms.uTime;
@@ -133,17 +129,24 @@ function attachClothShader(material, sharedUniforms) {
       uniform vec4 uStrokes[${MAX_STROKES}];    // xyz=localPos, w=birthTime
       uniform vec4 uStrokeDirs[${MAX_STROKES}]; // xyz=localTangentBrushDir, w=strength
 
-      // Scalar height displacement along the true cloth surface normal -> authentic drapery creases
-      float calcCottonHeight(vec3 p) {
+      // Safe mask: pins collar, bottom hem fold, AND sleeve cuff folds so opposing inner/outer mesh layers NEVER split!
+      float safeClothMask(vec3 p) {
         float ny = clamp((p.y - uMeta.x) / uMeta.y, 0.0, 1.0);
         float nx = abs(p.x) / uMeta.z;
+        float notCollar = 1.0 - smoothstep(0.82, 0.96, ny);
+        float notHemRim = smoothstep(0.03, 0.14, ny);
+        float notSleeveCuff = 1.0 - smoothstep(0.56, 0.74, nx);
+        return notCollar * notHemRim * notSleeveCuff;
+      }
 
-        // Collar & upper shoulder seam stay structured; drapery hangs naturally below
-        float collarPin = 1.0 - smoothstep(0.84, 0.99, ny);
-        float hemW = pow(1.0 - smoothstep(0.0, 0.80, ny), 1.35);
-        float cuffW = smoothstep(0.58, 0.95, nx) * smoothstep(0.24, 0.60, ny) * 0.5;
+      // Continuous spatial cotton crease height (applied smoothly along front/back surface without ripping edges)
+      float calcCottonHeight(vec3 p) {
+        float mask = safeClothMask(p);
+        if (mask < 0.002) return 0.0;
 
-        // Accumulate soft directional cotton folds + gentle wind phase shift from cursor air-brush
+        float ny = clamp((p.y - uMeta.x) / uMeta.y, 0.0, 1.0);
+        float hemW = pow(1.0 - smoothstep(0.05, 0.78, ny), 1.35);
+
         vec3 phaseShift = vec3(0.0);
         float brushCrease = 0.0;
 
@@ -153,45 +156,36 @@ function attachClothShader(material, sharedUniforms) {
           if (birth > 0.0 && age >= 0.0 && age < 1.8) {
             vec3 dVec = p - uStrokes[i].xyz;
             float d2 = dot(dVec, dVec);
-            if (d2 < 0.16) {
-              // Silky cloth memory: smooth onset, natural relaxed settle
-              float env = smoothstep(0.0, 0.16, age) * exp(-age * 1.85);
-              float localW = exp(-d2 * 24.0) * env * uStrokeDirs[i].w * collarPin;
+            if (d2 < 0.14) {
+              float env = smoothstep(0.0, 0.16, age) * exp(-age * 1.9);
+              float localW = exp(-d2 * 26.0) * env * uStrokeDirs[i].w;
 
               vec3 dir = uStrokeDirs[i].xyz;
-              // Gently shift nearby natural air-pleats in the direction of the brush
-              phaseShift += dir * localW * 0.035;
+              phaseShift += dir * localW * 0.032;
 
-              // Authentic cotton crease: soft trough along brush line + natural pinched ridge beside it
               float along = dot(dVec, dir);
               vec3 perpVec = dVec - dir * along;
               float perp2 = dot(perpVec, perpVec);
 
-              // Elongated along stroke, soft pleated ridge-valley across stroke
-              float alongEnv = exp(-along * along * 28.0);
-              float creaseWave = (exp(-perp2 * 140.0) * -0.55 + exp(-pow(sqrt(perp2 + 0.0001) - 0.068, 2.0) * 190.0) * 0.85);
-              brushCrease += creaseWave * alongEnv * env * uStrokeDirs[i].w * collarPin * 0.0085;
+              float alongEnv = exp(-along * along * 30.0);
+              float creaseWave = (exp(-perp2 * 145.0) * -0.5 + exp(-pow(sqrt(perp2 + 0.0001) - 0.064, 2.0) * 195.0) * 0.8);
+              brushCrease += creaseWave * alongEnv * env * uStrokeDirs[i].w * 0.0068;
             }
           }
         }
 
-        // Natural hanging vertical/diagonal cotton drapery pleats moving subtly in soft air
         vec3 q = p - phaseShift;
-        float pleat1 = sin(q.x * 21.0 + q.y * 5.5 + uTime * 1.55 + q.z * 8.0);
-        float pleat2 = sin(q.x * 34.0 - q.y * 9.0 - uTime * 2.15 + 1.1) * 0.42;
-        float pleat3 = cos(q.x * 13.0 - q.y * 14.0 + uTime * 1.15) * 0.35;
+        float pleat1 = sin(q.x * 20.0 + q.y * 5.2 + uTime * 1.5 + q.z * 7.0);
+        float pleat2 = sin(q.x * 32.0 - q.y * 8.5 - uTime * 2.05 + 1.1) * 0.4;
+        float pleat3 = cos(q.x * 13.0 - q.y * 13.0 + uTime * 1.1) * 0.32;
 
-        // Softened ridge shape (real fabric hangs in soft rounded folds, not harsh sine spikes)
-        float rawDrapery = (pleat1 + pleat2 + pleat3) * 0.55;
-        float windMask = min(1.0, hemW + cuffW + length(phaseShift) * 6.5);
-        float windHeight = rawDrapery * 0.0038 * uWind * windMask * collarPin;
+        float windMask = min(1.0, hemW + length(phaseShift) * 6.0);
+        float windHeight = (pleat1 + pleat2 + pleat3) * 0.55 * 0.0032 * uWind * windMask;
 
-        return windHeight + brushCrease;
+        return (windHeight + brushCrease) * mask;
       }`
     );
 
-    // Physically accurate tangent-space normal perturbation from scalar height field!
-    // Keeps silhouettes clean while making soft light & shadow reveal realistic cotton creases
     shader.vertexShader = shader.vertexShader.replace(
       '#include <beginnormal_vertex>',
       `#include <beginnormal_vertex>
@@ -205,8 +199,7 @@ function attachClothShader(material, sharedUniforms) {
       float _ht = calcCottonHeight(position + _tan * _eps) - _h0;
       float _hb = calcCottonHeight(position + _bit * _eps) - _h0;
 
-      // Tilt normal smoothly based on true height slope across the cloth surface
-      objectNormal = normalize(_nrm - _tan * (_ht / _eps) * 1.25 - _bit * (_hb / _eps) * 1.25);`
+      objectNormal = normalize(_nrm - _tan * (_ht / _eps) * 1.35 - _bit * (_hb / _eps) * 1.35);`
     );
 
     shader.vertexShader = shader.vertexShader.replace(

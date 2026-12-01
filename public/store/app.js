@@ -3,7 +3,7 @@
    Products: HAT (FG-HAT), BLUZA (FG-HOD), KOSZULKA (FG-TEE)
    ========================================================================== */
 
-import { initHeroTee3D } from './tee3d.js?v=21';
+import { initHeroTee3D } from './tee3d.js?v=23';
 
 const EUR_RATE = 4.25;
 const FREE_SHIPPING_PLN = 350;
@@ -873,8 +873,8 @@ function renderOrderDrawer() {
   footEl.innerHTML = `<button type="button" class="btn-yellow snappy" data-close style="width:100%;">${d.done_close}</button>`;
 }
 
-// ── Native-Resolution WebGL Fluid Ribbon + Curl-Noise Metaball Shader for "STORE" ──
-// Locked 60-144 FPS: baked glow texture (zero CSS blur lag), 18 continuous spring-glided fluid nodes
+// ── Native-Resolution Focal Liquid Pool WebGL Shader for "STORE" ──
+// Point-centered around cursor (no long snake trail), larger organic morphing liquid pool, crisp clean letters, 120 FPS
 function initLiquidStoreText() {
   const hero = document.getElementById('store-hero');
   const canvas = document.getElementById('store-liquid-canvas');
@@ -885,7 +885,7 @@ function initLiquidStoreText() {
     canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true });
   if (!gl) return;
 
-  const MAX_NODES = 18;
+  const MAX_LOBES = 6;
 
   const vsSource = `
     attribute vec2 aPos;
@@ -906,16 +906,16 @@ function initLiquidStoreText() {
     uniform float uTime;
     uniform float uSeed;
     uniform float uPresence;
-    uniform vec4 uNodes[${MAX_NODES}]; // xy = pos in [0..aspect, 0..1], z = radius, w = weight
-    uniform vec4 uVels[${MAX_NODES}];  // xy = unit flow dir, z = stretch, w = unused
+    uniform vec4 uLobes[${MAX_LOBES}]; // xy = pos in [0..aspect, 0..1], z = radius, w = weight
 
-    vec2 fluidWarp(vec2 p, float t) {
-      vec2 q = p * 7.2 + uSeed;
-      float w1 = sin(q.x * 1.4 + t * 1.6 + cos(q.y * 1.5 - t * 1.25));
-      float w2 = cos(q.y * 1.5 - t * 1.45 + sin(q.x * 1.6 + t * 1.15));
-      float w3 = sin((q.x + q.y) * 2.3 - t * 2.1) * 0.42;
-      float w4 = cos((q.x - q.y) * 2.5 + t * 1.9) * 0.42;
-      return vec2(w1 + w3, w2 + w4) * 0.013;
+    // Smooth analytic liquid contour warp (always organically changing, zero blocky noise)
+    vec2 liquidWarp(vec2 p, float t) {
+      vec2 q = p * 5.6 + uSeed;
+      float w1 = sin(q.x * 1.25 + t * 1.35 + cos(q.y * 1.4 - t * 1.1));
+      float w2 = cos(q.y * 1.35 - t * 1.2 + sin(q.x * 1.45 + t * 0.95));
+      float w3 = sin((q.x + q.y) * 2.1 - t * 1.75) * 0.38;
+      float w4 = cos((q.x - q.y) * 2.2 + t * 1.6) * 0.38;
+      return vec2(w1 + w3, w2 + w4) * 0.022;
     }
 
     void main() {
@@ -930,29 +930,22 @@ function initLiquidStoreText() {
       vec4 outlineCol = texture2D(uOutlineTex, texUv);
       float aspect = uRes.x / max(uRes.y, 1.0);
       vec2 p = vec2(texUv.x * aspect, texUv.y);
-      vec2 wp = p + fluidWarp(p, uTime);
+      vec2 wp = p + liquidWarp(p, uTime);
 
       float field = 0.0;
-      for (int i = 0; i < ${MAX_NODES}; i++) {
-        vec4 n = uNodes[i];
-        float R = n.z;
+      for (int i = 0; i < ${MAX_LOBES}; i++) {
+        vec4 lb = uLobes[i];
+        float R = lb.z;
         if (R <= 0.001) continue;
-
-        vec2 d = wp - n.xy;
-        vec4 v = uVels[i];
-        vec2 dir = v.xy;
-        float stretch = v.z;
-
-        float along = dot(d, dir);
-        float across = d.x * (-dir.y) + d.y * dir.x;
-        vec2 sd = vec2(along / (R * stretch), across / (R / sqrt(stretch)));
-        float d2 = dot(sd, sd);
+        vec2 d = (wp - lb.xy) / R;
+        float d2 = dot(d, d);
         if (d2 < 1.0) {
           float w = 1.0 - d2;
-          field += w * w * n.w;
+          field += w * w * lb.w;
         }
       }
 
+      // Razor-sharp native-resolution liquid edge
       float liquidMask = smoothstep(0.42, 0.45, field);
       gl_FragColor = mix(solidCol, outlineCol, liquidMask);
     }
@@ -987,8 +980,7 @@ function initLiquidStoreText() {
   const uTimeLoc = gl.getUniformLocation(prog, 'uTime');
   const uSeedLoc = gl.getUniformLocation(prog, 'uSeed');
   const uPresenceLoc = gl.getUniformLocation(prog, 'uPresence');
-  const uNodesLoc = gl.getUniformLocation(prog, 'uNodes');
-  const uVelsLoc = gl.getUniformLocation(prog, 'uVels');
+  const uLobesLoc = gl.getUniformLocation(prog, 'uLobes');
 
   function makeTexture(unit) {
     const tex = gl.createTexture();
@@ -1014,7 +1006,7 @@ function initLiquidStoreText() {
 
   let cssW = 1440;
   let cssH = 840;
-  let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
   function rebuildWordTextures() {
     const pw = Math.max(1, Math.round(cssW * dpr));
@@ -1039,28 +1031,23 @@ function initLiquidStoreText() {
     const cx = cssW * 0.5;
     const cy = cssH * 0.51;
 
-    // Bake soft foggy.dj yellow glow ONCE into texture (eliminates expensive per-frame CSS drop-shadow!)
+    // 100% razor-sharp solid #feed01 yellow letters (zero muddy halo/glow bugs!)
     solidCtx.font = `700 ${fontSize}px "Syncopate", sans-serif`;
     solidCtx.textAlign = 'center';
     solidCtx.textBaseline = 'middle';
-    solidCtx.shadowColor = 'rgba(254, 237, 1, 0.34)';
-    solidCtx.shadowBlur = 24;
     solidCtx.fillStyle = '#feed01';
     solidCtx.fillText('STORE', cx, cy);
-    solidCtx.shadowBlur = 0;
 
+    // 100% razor-sharp #feed01 yellow outline letters
     outlineCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     outlineCtx.clearRect(0, 0, cssW, cssH);
     outlineCtx.font = `700 ${fontSize}px "Syncopate", sans-serif`;
     outlineCtx.textAlign = 'center';
     outlineCtx.textBaseline = 'middle';
     outlineCtx.lineJoin = 'miter';
-    outlineCtx.lineWidth = Math.max(2, fontSize * 0.0115);
-    outlineCtx.shadowColor = 'rgba(254, 237, 1, 0.25)';
-    outlineCtx.shadowBlur = 12;
+    outlineCtx.lineWidth = Math.max(2.2, fontSize * 0.012);
     outlineCtx.strokeStyle = '#feed01';
     outlineCtx.strokeText('STORE', cx, cy);
-    outlineCtx.shadowBlur = 0;
 
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, solidTex);
@@ -1075,7 +1062,7 @@ function initLiquidStoreText() {
     const rect = hero.getBoundingClientRect();
     cssW = Math.max(1, rect.width);
     cssH = Math.max(1, rect.height);
-    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
     rebuildWordTextures();
   }
 
@@ -1085,28 +1072,25 @@ function initLiquidStoreText() {
     document.fonts.ready.then(() => rebuildWordTextures());
   }
 
-  // Continuous 18-node spring-glided liquid chain (zero discrete spawning pops -> 100% buttery smooth!)
+  // 6 tight focal metaball lobes orbiting smoothly right around the cursor (NO long dragging trail!)
   const seedOffset = Math.random() * 100;
-  const nodesBuf = new Float32Array(MAX_NODES * 4);
-  const velsBuf = new Float32Array(MAX_NODES * 4);
-  const nodes = Array.from({ length: MAX_NODES }, (_, i) => ({
-    x: 0.85,
-    y: 0.5,
-    vx: 0,
-    vy: 0,
-    r: 0,
-    baseR: i === 0 ? 0.068 : Math.max(0.028, 0.066 - i * 0.0021),
-    phase: Math.random() * Math.PI * 2,
-    freq: 1.3 + Math.random() * 1.4,
-    driftAmp: i === 0 ? 0.006 : 0.014 + i * 0.0018
-  }));
+  const lobesBuf = new Float32Array(MAX_LOBES * 4);
+  const lobeSpecs = [
+    { r: 0.205, orbitX: 0.0, orbitY: 0.0, freq: 1.1, phase: 0.0 },
+    { r: 0.165, orbitX: 0.076, orbitY: 0.05, freq: 1.55, phase: 1.1 },
+    { r: 0.158, orbitX: 0.084, orbitY: 0.044, freq: 1.32, phase: 2.4 },
+    { r: 0.146, orbitX: 0.066, orbitY: 0.06, freq: 1.82, phase: 3.7 },
+    { r: 0.136, orbitX: 0.074, orbitY: 0.052, freq: 1.48, phase: 5.0 },
+    { r: 0.122, orbitX: 0.092, orbitY: 0.036, freq: 2.05, phase: 0.6 }
+  ];
 
   let pointerActive = false;
   let targetX = 0.85;
   let targetY = 0.5;
-  let prevTargetX = 0.85;
-  let prevTargetY = 0.5;
-  let moveEnergy = 0;
+  let curX = 0.85;
+  let curY = 0.5;
+  let lagX = 0.85;
+  let lagY = 0.5;
   let presence = 0;
 
   window.addEventListener(
@@ -1125,16 +1109,11 @@ function initLiquidStoreText() {
       const nx = ((e.clientX - rect.left) / rect.width) * aspect;
       const ny = (e.clientY - rect.top) / rect.height;
 
-      // Teleport dormant nodes cleanly on first entry so liquid doesn't streak across the screen from old spot
       if (presence < 0.02) {
-        for (let i = 0; i < MAX_NODES; i++) {
-          nodes[i].x = nx;
-          nodes[i].y = ny;
-          nodes[i].vx = 0;
-          nodes[i].vy = 0;
-        }
-        prevTargetX = nx;
-        prevTargetY = ny;
+        curX = nx;
+        curY = ny;
+        lagX = nx;
+        lagY = ny;
       }
       targetX = nx;
       targetY = ny;
@@ -1154,61 +1133,30 @@ function initLiquidStoreText() {
     prevNow = now;
     const tSec = now * 0.001;
 
-    // Fast, silky fade-in & crisp decay when cursor leaves (~0.35s!)
-    const targetPresence = pointerActive ? 1 : 0;
-    const presEase = 1 - Math.exp(-(pointerActive ? 14.0 : 9.5) * dt);
-    presence += (targetPresence - presence) * presEase;
+    // Silky, crisp fade-in & fast fade-out
+    const presEase = 1 - Math.exp(-(pointerActive ? 14.0 : 11.0) * dt);
+    presence += ((pointerActive ? 1 : 0) - presence) * presEase;
 
-    const dxT = targetX - prevTargetX;
-    const dyT = targetY - prevTargetY;
-    prevTargetX = targetX;
-    prevTargetY = targetY;
-    const instSpeed = Math.hypot(dxT, dyT) / Math.max(dt, 0.008);
-    moveEnergy += (Math.min(instSpeed, 2.2) - moveEnergy) * (1 - Math.exp(-8.5 * dt));
+    // Snappy main focal center + subtle elastic inertia lobe (gives liquid weight without a long snake trail!)
+    curX += (targetX - curX) * (1 - Math.exp(-16.0 * dt));
+    curY += (targetY - curY) * (1 - Math.exp(-16.0 * dt));
+    lagX += (curX - lagX) * (1 - Math.exp(-9.5 * dt));
+    lagY += (curY - lagY) * (1 - Math.exp(-9.5 * dt));
 
     if (presence > 0.004) {
-      for (let i = 0; i < MAX_NODES; i++) {
-        const n = nodes[i];
-        const prev = i === 0 ? null : nodes[i - 1];
-
-        // Organic swirling fluid eddy offset unique per node
-        const eddyX = Math.cos(tSec * n.freq + n.phase) * n.driftAmp * (0.85 + moveEnergy * 0.75);
-        const eddyY = Math.sin(tSec * (n.freq * 0.9) + n.phase * 1.4) * n.driftAmp * (0.7 + moveEnergy * 0.45);
-
-        const goalX = (prev ? prev.x : targetX) + eddyX;
-        const goalY = (prev ? prev.y : targetY) + eddyY;
-
-        // Smooth frame-rate-independent spring tracking (head snappy, tail flows behind like real liquid!)
-        const stiffness = i === 0 ? 22.0 : Math.max(8.5, 20.0 - i * 0.65);
-        const k = 1 - Math.exp(-stiffness * dt);
-        const nx = n.x + (goalX - n.x) * k;
-        const ny = n.y + (goalY - n.y) * k;
-
-        n.vx = (nx - n.x) / Math.max(dt, 0.008);
-        n.vy = (ny - n.y) / Math.max(dt, 0.008);
-        n.x = nx;
-        n.y = ny;
-
-        const speed = Math.hypot(n.vx, n.vy);
-        // Fast clean shrinkage along tail when resting, stretches fluidly when sweeping!
-        const tailScale = i === 0 ? 1.0 : Math.max(0.42, 1.0 - (i / MAX_NODES) * (0.62 - Math.min(moveEnergy * 0.22, 0.32)));
-        const targetR = presence * n.baseR * tailScale * (0.94 + Math.min(speed * 0.16, 0.45));
-        n.r += (targetR - n.r) * (1 - Math.exp(-15.0 * dt));
-
-        const stretch = 1.0 + Math.min(speed * 0.55, 1.5);
-        const ux = speed > 0.01 ? n.vx / speed : Math.cos(n.phase);
-        const uy = speed > 0.01 ? n.vy / speed : Math.sin(n.phase);
+      for (let i = 0; i < MAX_LOBES; i++) {
+        const sp = lobeSpecs[i];
+        const anchorX = i < 4 ? curX : lagX;
+        const anchorY = i < 4 ? curY : lagY;
+        const ox = Math.cos(tSec * sp.freq + sp.phase + seedOffset) * sp.orbitX;
+        const oy = Math.sin(tSec * (sp.freq * 0.88) + sp.phase * 1.4) * sp.orbitY;
+        const pulse = 0.92 + 0.12 * Math.sin(tSec * (sp.freq * 1.2) + sp.phase);
 
         const o = i * 4;
-        nodesBuf[o] = n.x;
-        nodesBuf[o + 1] = n.y;
-        nodesBuf[o + 2] = n.r;
-        nodesBuf[o + 3] = presence;
-
-        velsBuf[o] = ux;
-        velsBuf[o + 1] = uy;
-        velsBuf[o + 2] = stretch;
-        velsBuf[o + 3] = 0;
+        lobesBuf[o] = anchorX + ox;
+        lobesBuf[o + 1] = anchorY + oy;
+        lobesBuf[o + 2] = sp.r * pulse * presence;
+        lobesBuf[o + 3] = presence;
       }
     }
 
@@ -1220,8 +1168,7 @@ function initLiquidStoreText() {
     gl.uniform1f(uSeedLoc, seedOffset);
     gl.uniform1f(uPresenceLoc, presence);
     if (presence > 0.004) {
-      gl.uniform4fv(uNodesLoc, nodesBuf);
-      gl.uniform4fv(uVelsLoc, velsBuf);
+      gl.uniform4fv(uLobesLoc, lobesBuf);
     }
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
