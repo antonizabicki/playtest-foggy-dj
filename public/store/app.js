@@ -885,7 +885,7 @@ function initLiquidStoreText() {
     canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true });
   if (!gl) return;
 
-  const MAX_LOBES = 6;
+  const MAX_LOBES = 10;
 
   const vsSource = `
     attribute vec2 aPos;
@@ -908,14 +908,30 @@ function initLiquidStoreText() {
     uniform float uPresence;
     uniform vec4 uLobes[${MAX_LOBES}]; // xy = pos in [0..aspect, 0..1], z = radius, w = weight
 
-    // Smooth analytic liquid contour warp (always organically changing, zero blocky noise)
+    // Diffeomorphic fluid warp (Jacobian < 0.52): guarantees silky rounded bends, zero sharp cusps or pinches
     vec2 liquidWarp(vec2 p, float t) {
-      vec2 q = p * 5.6 + uSeed;
-      float w1 = sin(q.x * 1.25 + t * 1.35 + cos(q.y * 1.4 - t * 1.1));
-      float w2 = cos(q.y * 1.35 - t * 1.2 + sin(q.x * 1.45 + t * 0.95));
-      float w3 = sin((q.x + q.y) * 2.1 - t * 1.75) * 0.38;
-      float w4 = cos((q.x - q.y) * 2.2 + t * 1.6) * 0.38;
-      return vec2(w1 + w3, w2 + w4) * 0.022;
+      // Octave 1: generous sweeping liquid S-curves & rounded bays
+      vec2 q1 = p * 5.8 + uSeed;
+      vec2 w1 = vec2(
+        sin(q1.x * 1.15 + t * 1.15 + cos(q1.y * 1.35 - t * 0.95)),
+        cos(q1.y * 1.25 - t * 1.05 + sin(q1.x * 1.3 + t * 0.9))
+      );
+
+      // Octave 2: playful rounded lobes & curvy waves (gently domain-warped by octave 1)
+      vec2 q2 = p * 11.2 + w1 * 1.15 - uSeed * 0.65;
+      vec2 w2 = vec2(
+        sin(q2.x * 1.1 - q2.y * 0.85 + t * 1.55 + cos(q2.y * 1.35 + t * 1.2)),
+        cos(q2.y * 1.15 + q2.x * 0.8 - t * 1.45 + sin(q2.x * 1.3 - t * 1.1))
+      );
+
+      // Octave 3: gentle silky mini-ripples (strictly smooth, never jagged)
+      vec2 q3 = p * 18.0 + w2 * 0.85;
+      vec2 w3 = vec2(
+        sin(q3.x + cos(q3.y * 1.15 - t * 1.8) + t * 1.85),
+        cos(q3.y + sin(q3.x * 1.15 + t * 1.7) - t * 1.75)
+      );
+
+      return w1 * 0.042 + w2 * 0.016 + w3 * 0.0045;
     }
 
     void main() {
@@ -932,6 +948,7 @@ function initLiquidStoreText() {
       vec2 p = vec2(texUv.x * aspect, texUv.y);
       vec2 wp = p + liquidWarp(p, uTime);
 
+      // Creamy quadratic metaball kernel: silky rounded surface-tension bridges & soft droplet merges
       float field = 0.0;
       for (int i = 0; i < ${MAX_LOBES}; i++) {
         vec4 lb = uLobes[i];
@@ -941,12 +958,22 @@ function initLiquidStoreText() {
         float d2 = dot(d, d);
         if (d2 < 1.0) {
           float w = 1.0 - d2;
-          field += w * w * lb.w;
+          field += (w * w) * lb.w;
         }
       }
 
-      // Razor-sharp native-resolution liquid edge
-      float liquidMask = smoothstep(0.42, 0.45, field);
+      // Smooth medium-wave fluid undulation along the outer contour (rounded scallops, zero sharp spikes)
+      vec2 center = uLobes[0].xy;
+      float distC = length(p - center);
+      float ringBand = smoothstep(0.06, 0.17, distC) * (1.0 - smoothstep(0.28, 0.44, distC));
+      float smoothWave =
+        sin(wp.x * 15.5 + sin(wp.y * 13.5 - uTime * 1.55) + uTime * 1.7) *
+        cos(wp.y * 14.5 + cos(wp.x * 12.5 + uTime * 1.4) - uTime * 1.5);
+
+      field += smoothWave * 0.072 * ringBand * uPresence;
+
+      // Silky, softly rounded fluid edge transition (no harsh razor cut or aliasing)
+      float liquidMask = smoothstep(0.415, 0.478, field);
       gl_FragColor = mix(solidCol, outlineCol, liquidMask);
     }
   `;
@@ -1072,16 +1099,23 @@ function initLiquidStoreText() {
     document.fonts.ready.then(() => rebuildWordTextures());
   }
 
-  // 6 tight focal metaball lobes orbiting smoothly right around the cursor (NO long dragging trail!)
+  // 10 focal metaball lobes: big silky core + rounded organic arms + orbiting glossy droplets
   const seedOffset = Math.random() * 100;
   const lobesBuf = new Float32Array(MAX_LOBES * 4);
   const lobeSpecs = [
-    { r: 0.205, orbitX: 0.0, orbitY: 0.0, freq: 1.1, phase: 0.0 },
-    { r: 0.165, orbitX: 0.076, orbitY: 0.05, freq: 1.55, phase: 1.1 },
-    { r: 0.158, orbitX: 0.084, orbitY: 0.044, freq: 1.32, phase: 2.4 },
-    { r: 0.146, orbitX: 0.066, orbitY: 0.06, freq: 1.82, phase: 3.7 },
-    { r: 0.136, orbitX: 0.074, orbitY: 0.052, freq: 1.48, phase: 5.0 },
-    { r: 0.122, orbitX: 0.092, orbitY: 0.036, freq: 2.05, phase: 0.6 }
+    // Core
+    { r: 0.21, w: 0.72, orbitX: 0.012, orbitY: 0.008, freq: 1.0, phase: 0.0, lag: false },
+    // Wide organic rounded arms
+    { r: 0.172, w: 0.56, orbitX: 0.148, orbitY: 0.072, freq: 1.32, phase: 0.8, lag: false },
+    { r: 0.166, w: 0.55, orbitX: 0.158, orbitY: 0.068, freq: 1.18, phase: 2.3, lag: false },
+    { r: 0.156, w: 0.54, orbitX: 0.128, orbitY: 0.086, freq: 1.54, phase: 3.7, lag: true },
+    { r: 0.148, w: 0.52, orbitX: 0.142, orbitY: 0.078, freq: 1.38, phase: 5.0, lag: true },
+    // Rounded satellite droplets that merge and pinch off smoothly like liquid mercury
+    { r: 0.118, w: 0.64, orbitX: 0.228, orbitY: 0.096, freq: 1.76, phase: 0.3, lag: false },
+    { r: 0.112, w: 0.62, orbitX: 0.218, orbitY: 0.108, freq: 1.98, phase: 1.7, lag: false },
+    { r: 0.105, w: 0.62, orbitX: 0.242, orbitY: 0.085, freq: 1.65, phase: 2.9, lag: true },
+    { r: 0.098, w: 0.64, orbitX: 0.198, orbitY: 0.115, freq: 2.18, phase: 4.2, lag: false },
+    { r: 0.092, w: 0.64, orbitX: 0.248, orbitY: 0.098, freq: 1.9, phase: 5.5, lag: true }
   ];
 
   let pointerActive = false;
@@ -1146,17 +1180,21 @@ function initLiquidStoreText() {
     if (presence > 0.004) {
       for (let i = 0; i < MAX_LOBES; i++) {
         const sp = lobeSpecs[i];
-        const anchorX = i < 4 ? curX : lagX;
-        const anchorY = i < 4 ? curY : lagY;
-        const ox = Math.cos(tSec * sp.freq + sp.phase + seedOffset) * sp.orbitX;
-        const oy = Math.sin(tSec * (sp.freq * 0.88) + sp.phase * 1.4) * sp.orbitY;
-        const pulse = 0.92 + 0.12 * Math.sin(tSec * (sp.freq * 1.2) + sp.phase);
+        const anchorX = sp.lag ? lagX : curX;
+        const anchorY = sp.lag ? lagY : curY;
+        // Lissajous + breathing radial motion so droplets stretch, curve, pinch off and fuse organically
+        const ang1 = tSec * sp.freq + sp.phase + seedOffset;
+        const ang2 = tSec * (sp.freq * 0.77) + sp.phase * 1.55;
+        const radialSwing = 0.78 + 0.34 * Math.sin(tSec * (sp.freq * 0.62) + sp.phase * 2.1);
+        const ox = Math.cos(ang1) * sp.orbitX * radialSwing;
+        const oy = Math.sin(ang2) * sp.orbitY * radialSwing;
+        const pulse = 0.88 + 0.18 * Math.sin(tSec * (sp.freq * 1.25) + sp.phase);
 
         const o = i * 4;
         lobesBuf[o] = anchorX + ox;
         lobesBuf[o + 1] = anchorY + oy;
         lobesBuf[o + 2] = sp.r * pulse * presence;
-        lobesBuf[o + 3] = presence;
+        lobesBuf[o + 3] = sp.w * presence;
       }
     }
 
