@@ -1,20 +1,9 @@
 import { jsonResponse, sha256Hex } from '../../_lib/crypto.js';
-import { addOrder } from '../../_lib/store.js';
+import { addOrder, getStoreConfig } from '../../_lib/store.js';
 
-const CATALOG = {
-  'FG-HAT': { sku: 'FG-HAT', name: 'FOGGY HAT', unitPricePln: 119, sizes: new Set(['ONE SIZE']) },
-  'FG-HOD': { sku: 'FG-HOD', name: 'FOGGY HOODIE', unitPricePln: 329, sizes: new Set(['S', 'M', 'L', 'XL']) },
-  'FG-TEE': { sku: 'FG-TEE', name: 'FOGGY TEE', unitPricePln: 179, sizes: new Set(['S', 'M', 'L', 'XL']) },
-  'FG-001': { sku: 'FG-TEE', name: 'FOGGY TEE', unitPricePln: 179, sizes: new Set(['S', 'M', 'L', 'XL']) }
-};
-const FREE_SHIPPING_PLN = 350;
 const DELIVERY_RATES = {
-  inpost: { label: 'InPost Paczkomat 24/7 (Furgonetka)', costPln: 15 },
-  dpd: { label: 'Kurier DPD (Furgonetka)', costPln: 19 }
-};
-const PROMO_RATES = {
-  BALCONY10: 10,
-  FOGGYVIP: 15
+  inpost: { label: 'InPost Paczkomat 24/7', costPln: 15 },
+  dpd: { label: 'Kurier DPD', costPln: 19 }
 };
 
 export async function onRequestPost(context) {
@@ -35,31 +24,47 @@ export async function onRequestPost(context) {
       return jsonResponse({ error: 'Wybrana metoda dostawy jest niedostępna.' }, 400);
     }
 
+    const storeConfig = await getStoreConfig(context.env);
+    const catalogBySku = new Map();
+    for (const p of storeConfig.products) {
+      if (p.published === false || p.inStock === false) continue;
+      catalogBySku.set(p.sku, p);
+    }
+    // Legacy alias fallback
+    if (!catalogBySku.has('FG-001') && catalogBySku.has('FG-TEE')) {
+      catalogBySku.set('FG-001', catalogBySku.get('FG-TEE'));
+    }
+
     const items = rawItems
       .map(i => {
-        const prod = CATALOG[i?.sku || 'FG-TEE'];
+        const prod = catalogBySku.get(i?.sku || 'FG-TEE');
         const qty = Math.floor(Number(i?.qty));
-        if (!prod || !prod.sizes.has(i?.size) || !(qty >= 1 && qty <= 10)) return null;
+        const sizes = new Set(prod?.sizes || []);
+        if (!prod || !sizes.has(i?.size) || !(qty >= 1 && qty <= 10)) return null;
         return {
           sku: prod.sku,
-          name: prod.name,
+          name: prod.pl?.cardName || prod.sku,
           size: i.size,
           qty,
-          unitPricePln: prod.unitPricePln
+          unitPricePln: prod.pricePln
         };
       })
       .filter(Boolean);
 
     if (items.length === 0) {
-      return jsonResponse({ error: 'Koszyk jest pusty.' }, 400);
+      return jsonResponse({ error: 'Koszyk jest pusty lub wybrane produkty są niedostępne.' }, 400);
     }
 
     const subtotalPln = items.reduce((s, i) => s + i.qty * i.unitPricePln, 0);
     const promoCode = body?.promoCode ? String(body.promoCode).trim().toUpperCase() : null;
-    const promoPct = promoCode && PROMO_RATES[promoCode] ? PROMO_RATES[promoCode] : 0;
+    const matchedPromo = promoCode
+      ? storeConfig.promos.find(p => p.active !== false && p.code === promoCode)
+      : null;
+    const promoPct = matchedPromo ? matchedPromo.percent : 0;
     const discountPln = promoPct ? Math.round((subtotalPln * promoPct) / 100) : 0;
     const afterDiscount = Math.max(0, subtotalPln - discountPln);
-    const shippingPln = afterDiscount >= FREE_SHIPPING_PLN ? 0 : delConfig.costPln;
+    const freeShippingThreshold = Number(storeConfig.settings?.freeShippingPln ?? 350);
+    const shippingPln = afterDiscount >= freeShippingThreshold ? 0 : delConfig.costPln;
     const totalPln = afterDiscount + shippingPln;
 
     const orderId = `FG-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;

@@ -5,16 +5,18 @@
 
 import { initHeroTee3D } from './tee3d.js?v=23';
 
-const EUR_RATE = 4.25;
-const FREE_SHIPPING_PLN = 350;
-const PROMO_CODES = {
+let EUR_RATE = 4.25;
+let FREE_SHIPPING_PLN = 350;
+let PROMO_CODES = {
   BALCONY10: { percent: 10, label: 'BALCONY10 (-10%)' },
   FOGGYVIP: { percent: 15, label: 'FOGGYVIP (-15%)' }
 };
 
+let teeSnapshotCache = null;
+
 const FOGGY_ICON_SVG = `<svg viewBox="0 0 546 381" aria-hidden="true"><path d="M0,108.86l54.6,54.43H0v217.71h54.6v-217.71l54.6,54.43h109.29v-54.43H54.6V54.43h436.8v108.86h-163.89v54.43h109.29l54.6-54.43v217.71h54.6v-217.71h-54.6l54.6-54.43v-54.43L491.4,0H54.6L0,54.43v54.43Z"/></svg>`;
 
-const PRODUCTS = [
+let PRODUCTS = [
   {
     id: 'hat',
     index: '01',
@@ -470,20 +472,114 @@ function showToast(msg) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
 }
 
+function getProductSlides(prod) {
+  const lp = pLocale(prod);
+  if (Array.isArray(prod.images) && prod.images.length > 0) {
+    return prod.images.map((src, idx) => ({
+      src,
+      isCustom: true,
+      label: (lp.views && lp.views[idx]?.label) || `${idx + 1}`
+    }));
+  }
+  const views = (lp.views && lp.views.length > 0)
+    ? lp.views
+    : (state.lang === 'en'
+      ? [{ label: 'FRONT' }, { label: 'BACK' }, { label: 'DETAIL' }]
+      : [{ label: 'PRZÓD' }, { label: 'TYŁ' }, { label: 'DETAL' }]);
+  return views.map((v, idx) => ({
+    src: prod.image || null,
+    isCustom: false,
+    slideIdx: idx,
+    label: v.label
+  }));
+}
+
+function getProductCoverImage(prod) {
+  if (Array.isArray(prod.images) && prod.images.length > 0) return prod.images[0];
+  return prod.image || null;
+}
+
 function renderProductVisual(prod, slideIdx = 0) {
   const lp = pLocale(prod);
-  const view = lp.views[slideIdx] || lp.views[0];
-  if (prod.image) {
-    const zoomClass = slideIdx === 2 ? ' is-detail' : slideIdx === 1 ? ' is-alt' : '';
-    return `<img class="product-render-img${zoomClass}" src="${prod.image}" alt="${lp.cardName} — ${view.label}" draggable="false">`;
+  const slides = getProductSlides(prod);
+  const slide = slides[slideIdx] || slides[0];
+  if (slide?.src) {
+    const cls = slide.isCustom
+      ? 'product-photo-img'
+      : `product-render-img${slideIdx === 2 ? ' is-detail' : slideIdx === 1 ? ' is-alt' : ''}`;
+    return `<img class="${cls}" src="${slide.src}" alt="${lp.cardName} — ${slide.label}" draggable="false">`;
   }
   return `
     <div class="studio-placeholder${slideIdx === 2 ? ' is-detail' : ''}">
       ${FOGGY_ICON_SVG}
       <div class="studio-placeholder-title">${lp.shortName}</div>
-      ${slideIdx > 0 ? `<div class="studio-placeholder-sub">${view.label}</div>` : ''}
+      ${slideIdx > 0 ? `<div class="studio-placeholder-sub">${slide.label}</div>` : ''}
     </div>
   `;
+}
+
+function applyLiveStoreConfig(cfg) {
+  if (!cfg || typeof cfg !== 'object') return;
+  if (cfg.settings) {
+    if (typeof cfg.settings.freeShippingPln === 'number') FREE_SHIPPING_PLN = cfg.settings.freeShippingPln;
+    if (typeof cfg.settings.eurRate === 'number' && cfg.settings.eurRate > 0) EUR_RATE = cfg.settings.eurRate;
+  }
+  if (Array.isArray(cfg.promos)) {
+    const nextPromos = {};
+    for (const p of cfg.promos) {
+      if (p?.code && p?.percent) {
+        nextPromos[p.code] = { percent: Number(p.percent), label: p.label || `${p.code} (-${p.percent}%)` };
+      }
+    }
+    PROMO_CODES = nextPromos;
+  }
+  if (Array.isArray(cfg.products) && cfg.products.length > 0) {
+    const defaultsBySku = new Map(PRODUCTS.map(p => [p.sku, p]));
+    PRODUCTS = cfg.products.map((p, idx) => {
+      const prev = defaultsBySku.get(p.sku);
+      const plName = p.pl?.cardName || prev?.pl?.cardName || p.sku;
+      const enName = p.en?.cardName || prev?.en?.cardName || plName;
+      return {
+        id: p.id || `prod-${idx + 1}`,
+        index: String(idx + 1).padStart(2, '0'),
+        sku: p.sku,
+        pricePln: Number(p.pricePln) || prev?.pricePln || 100,
+        sizes: Array.isArray(p.sizes) && p.sizes.length ? p.sizes : ['ONE SIZE'],
+        defaultSize: p.defaultSize || (p.sizes?.[0] || 'ONE SIZE'),
+        inStock: p.inStock !== false,
+        images: Array.isArray(p.images) ? p.images : [],
+        image: (p.sku === 'FG-TEE' && teeSnapshotCache) ? teeSnapshotCache : (prev?.image || null),
+        pl: {
+          cardName: plName,
+          shortName: p.pl?.shortName || plName,
+          cursorLabel: `[ ZOBACZ // ${plName} ]`,
+          desc: p.pl?.desc ?? prev?.pl?.desc ?? '',
+          specs: Array.isArray(p.pl?.specs) ? p.pl.specs : (prev?.pl?.specs || []),
+          views: prev?.pl?.views || [{ label: 'PRZÓD' }, { label: 'TYŁ' }, { label: 'DETAL' }]
+        },
+        en: {
+          cardName: enName,
+          shortName: p.en?.shortName || enName,
+          cursorLabel: `[ VIEW // ${enName} ]`,
+          desc: p.en?.desc ?? prev?.en?.desc ?? (p.pl?.desc || ''),
+          specs: Array.isArray(p.en?.specs) && p.en.specs.length ? p.en.specs : (p.pl?.specs || []),
+          views: prev?.en?.views || [{ label: 'FRONT' }, { label: 'BACK' }, { label: 'DETAIL' }]
+        }
+      };
+    });
+  }
+  applyAll();
+}
+
+async function loadLiveStoreConfig() {
+  try {
+    const res = await fetch('/api/store/config', { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+    applyLiveStoreConfig(data);
+  } catch {
+    // Graceful fallback to built-in defaults (e.g. local static python preview)
+  }
 }
 
 // ── Clean Uncluttered 3-Product Cards (all details live inside product modal) ─
@@ -502,7 +598,7 @@ function renderProductsGrid() {
         data-cursor-text="${lp.cursorLabel}"
         aria-label="${lp.cardName} — ${fmt(prod.pricePln)}"
       >
-        <div class="product-frame">
+        <div class="product-frame${prod.images && prod.images.length ? ' has-photo' : ''}">
           <div class="frame-visual">${renderProductVisual(prod, 0)}</div>
         </div>
 
@@ -527,8 +623,8 @@ function setModalScrollLock(locked) {
 function goToModalSlide(nextIdx, animate = true) {
   if (!state.activeProductId) return;
   const prod = findProductById(state.activeProductId);
-  const lp = pLocale(prod);
-  const total = lp.views.length;
+  const slides = getProductSlides(prod);
+  const total = Math.max(slides.length, 1);
   state.modalViewIdx = ((nextIdx % total) + total) % total;
 
   const track = document.getElementById('pm-slider-track');
@@ -542,10 +638,10 @@ function goToModalSlide(nextIdx, animate = true) {
     btn.setAttribute('aria-current', i === state.modalViewIdx ? 'true' : 'false');
   });
 
-  const view = lp.views[state.modalViewIdx] || lp.views[0];
+  const slide = slides[state.modalViewIdx] || slides[0];
   const capLabel = document.getElementById('pm-cap-label');
   const capCount = document.getElementById('pm-cap-count');
-  if (capLabel) capLabel.textContent = view.label;
+  if (capLabel) capLabel.textContent = slide?.label || '';
   if (capCount) capCount.textContent = `${state.modalViewIdx + 1} / ${total}`;
 }
 
@@ -606,44 +702,52 @@ function renderProductModal() {
   const prod = findProductById(state.activeProductId);
   const lp = pLocale(prod);
   const d = t();
-  const view = lp.views[state.modalViewIdx] || lp.views[0];
+  const slides = getProductSlides(prod);
+  if (state.modalViewIdx >= slides.length) state.modalViewIdx = 0;
+  const slide = slides[state.modalViewIdx] || slides[0];
   const isSingleSize = prod.sizes.length === 1;
+  const isSoldOut = prod.inStock === false;
+  const stockLabel = isSoldOut ? (state.lang === 'en' ? 'SOLD OUT' : 'WYPRZEDANY') : d.in_stock;
 
   document.getElementById('pm-content').innerHTML = `
     <div class="pm-gallery">
       <div class="pm-slider-viewport" id="pm-slider-viewport">
         <div class="pm-slider-track" id="pm-slider-track" style="transform: translate3d(-${state.modalViewIdx * 100}%, 0, 0);">
-          ${lp.views.map((v, idx) => `
-            <div class="pm-slide" data-slide-idx="${idx}">
+          ${slides.map((s, idx) => `
+            <div class="pm-slide${s.isCustom ? ' is-photo' : ''}" data-slide-idx="${idx}">
               <div class="pm-slide-visual">${renderProductVisual(prod, idx)}</div>
             </div>
           `).join('')}
         </div>
 
-        <button type="button" class="pm-nav-arrow prev snappy" id="pm-prev" aria-label="Poprzednie zdjęcie">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
-        </button>
-        <button type="button" class="pm-nav-arrow next snappy" id="pm-next" aria-label="Następne zdjęcie">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-        </button>
+        ${slides.length > 1 ? `
+          <button type="button" class="pm-nav-arrow prev snappy" id="pm-prev" aria-label="Poprzednie zdjęcie">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <button type="button" class="pm-nav-arrow next snappy" id="pm-next" aria-label="Następne zdjęcie">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+        ` : ''}
 
         <div class="pm-slider-footer">
           <div class="pm-slider-meta">
-            <span id="pm-cap-label">${view.label}</span>
-            <span id="pm-cap-count">${state.modalViewIdx + 1} / ${lp.views.length}</span>
+            <span id="pm-cap-label">${slide?.label || ''}</span>
+            <span id="pm-cap-count">${state.modalViewIdx + 1} / ${slides.length}</span>
           </div>
-          <div class="pm-dots" role="tablist" aria-label="Zdjęcia produktu">
-            ${lp.views.map((v, idx) => `
-              <button type="button" class="pm-dot-btn${idx === state.modalViewIdx ? ' active' : ''}" data-pm-view="${idx}" aria-label="${v.label}" aria-current="${idx === state.modalViewIdx ? 'true' : 'false'}"></button>
-            `).join('')}
-          </div>
+          ${slides.length > 1 ? `
+            <div class="pm-dots" role="tablist" aria-label="Zdjęcia produktu">
+              ${slides.map((s, idx) => `
+                <button type="button" class="pm-dot-btn${idx === state.modalViewIdx ? ' active' : ''}" data-pm-view="${idx}" aria-label="${s.label}" aria-current="${idx === state.modalViewIdx ? 'true' : 'false'}"></button>
+              `).join('')}
+            </div>
+          ` : ''}
         </div>
       </div>
     </div>
 
     <div class="pm-info">
       <div class="pm-meta-top">
-        <span class="pm-stock"><span class="status-dot"></span>${d.in_stock}</span>
+        <span class="pm-stock${isSoldOut ? ' sold-out' : ''}"><span class="status-dot"></span>${stockLabel}</span>
         <span class="pm-sku-tag">${prod.sku}</span>
       </div>
 
@@ -655,9 +759,9 @@ function renderProductModal() {
         </div>
       </div>
 
-      <p class="pm-desc">${lp.desc}</p>
+      ${lp.desc ? `<p class="pm-desc">${lp.desc}</p>` : ''}
 
-      <ul class="pm-specs">${lp.specs.map(s => `<li>${s}</li>`).join('')}</ul>
+      ${lp.specs && lp.specs.length ? `<ul class="pm-specs">${lp.specs.map(s => `<li>${s}</li>`).join('')}</ul>` : ''}
 
       <div class="pm-size-block">
         <div class="field-head">
@@ -672,13 +776,13 @@ function renderProductModal() {
       <div class="pm-actions">
         <div class="purchase-row">
           <div class="qty-stepper" aria-label="Ilość">
-            <button type="button" class="snappy" id="pm-qty-minus" aria-label="Zmniejsz ilość">−</button>
+            <button type="button" class="snappy" id="pm-qty-minus" aria-label="Zmniejsz ilość" ${isSoldOut ? 'disabled' : ''}>−</button>
             <span id="pm-qty-val">${state.modalQty}</span>
-            <button type="button" class="snappy" id="pm-qty-plus" aria-label="Zwiększ ilość">+</button>
+            <button type="button" class="snappy" id="pm-qty-plus" aria-label="Zwiększ ilość" ${isSoldOut ? 'disabled' : ''}>+</button>
           </div>
-          <button type="button" class="btn-yellow snappy" id="pm-add-btn">${d.btn_add_cart}</button>
+          <button type="button" class="btn-yellow snappy" id="pm-add-btn" ${isSoldOut ? 'disabled' : ''}>${isSoldOut ? stockLabel : d.btn_add_cart}</button>
         </div>
-        <button type="button" class="btn-secondary snappy" id="pm-buy-btn">${d.btn_buy_now}</button>
+        <button type="button" class="btn-secondary snappy" id="pm-buy-btn" ${isSoldOut ? 'disabled' : ''}>${d.btn_buy_now}</button>
       </div>
     </div>
   `;
@@ -775,7 +879,7 @@ function renderOrderDrawer() {
           const key = `${item.sku}::${item.size}`;
           return `
             <div class="cart-item-row">
-              <div class="cart-thumb-ph">${prod.image ? `<img src="${prod.image}" alt="${lp.cardName}">` : FOGGY_ICON_SVG}</div>
+              <div class="cart-thumb-ph">${getProductCoverImage(prod) ? `<img src="${getProductCoverImage(prod)}" alt="${lp.cardName}">` : FOGGY_ICON_SVG}</div>
               <div class="cart-item-content">
                 <div class="cart-item-top">
                   <span class="cart-item-name">${lp.cardName}</span>
@@ -1491,13 +1595,15 @@ document.addEventListener('DOMContentLoaded', () => {
   initCustomCursor();
   initLiquidStoreText();
   applyAll();
+  loadLiveStoreConfig();
 
   initHeroTee3D(teeSnapshotUrl => {
-    const tee = PRODUCTS.find(p => p.id === 'tee');
+    teeSnapshotCache = teeSnapshotUrl;
+    const tee = PRODUCTS.find(p => p.sku === 'FG-TEE' || p.id === 'tee');
     if (tee && teeSnapshotUrl) {
       tee.image = teeSnapshotUrl;
       renderProductsGrid();
-      if (state.activeProductId === 'tee' && document.getElementById('product-modal').classList.contains('open')) renderProductModal();
+      if (state.activeProductId === tee.id && document.getElementById('product-modal').classList.contains('open')) renderProductModal();
       if (document.getElementById('order-drawer').classList.contains('open')) renderOrderDrawer();
     }
   });
