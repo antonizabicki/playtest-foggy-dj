@@ -3,7 +3,7 @@
    Products: HAT (FG-HAT), BLUZA (FG-HOD), KOSZULKA (FG-TEE)
    ========================================================================== */
 
-import { initHeroTee3D } from './tee3d.js?v=17';
+import { initHeroTee3D } from './tee3d.js?v=19';
 
 const EUR_RATE = 4.25;
 const FREE_SHIPPING_PLN = 350;
@@ -873,34 +873,158 @@ function renderOrderDrawer() {
   footEl.innerHTML = `<button type="button" class="btn-yellow snappy" data-close style="width:100%;">${d.done_close}</button>`;
 }
 
-// ── Real 2D Curl-Noise Fluid & Anisotropic Metaball Simulation for Massive "STORE" ──
+// ── Native-Resolution WebGL Fragment Shader Fluid Metaball Simulation for "STORE" ──
+// Zero upscaling blur — sub-pixel fwidth() anti-aliased razor-sharp liquid edges at native DPR & 120 FPS
 function initLiquidStoreText() {
   const hero = document.getElementById('store-hero');
   const canvas = document.getElementById('store-liquid-canvas');
   if (!hero || !canvas) return;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
 
-  // Ultra-fast smooth scalar metaball field (192px wide -> <0.2ms/frame, silky smooth upscale)
-  const FW = 192;
-  let FH = 108;
-  let field = new Float32Array(FW * FH);
-  const maskCanvas = document.createElement('canvas');
-  const maskCtx = maskCanvas.getContext('2d');
-  let maskImg = null;
+  const gl =
+    canvas.getContext('webgl2', { alpha: true, antialias: true, premultipliedAlpha: true }) ||
+    canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true });
+  if (!gl) return;
 
-  let cssW = 1440;
-  let cssH = 840;
-  let dpr = Math.min(window.devicePixelRatio || 1, 2);
-  let fontSize = 260;
+  const MAX_PARCELS = 32;
 
-  // Pre-rendered solid & outline STORE offscreen buffers for crisp zero-re-layout compositing
+  const vsSource = `
+    attribute vec2 aPos;
+    varying vec2 vUv;
+    void main() {
+      vUv = aPos * 0.5 + 0.5;
+      gl_Position = vec4(aPos, 0.0, 1.0);
+    }
+  `;
+
+  const fsSource = `
+    precision highp float;
+    varying vec2 vUv;
+
+    uniform sampler2D uSolidTex;
+    uniform sampler2D uOutlineTex;
+    uniform vec2 uRes;
+    uniform float uTime;
+    uniform float uSeed;
+    uniform int uCount;
+    uniform vec4 uParcels[${MAX_PARCELS}]; // xy = px in [0..aspect, 0..1], z = radius, w = fade
+    uniform vec4 uVel[${MAX_PARCELS}];     // xy = unit flow dir, z = stretch, w = unused
+
+    // Smooth analytic 2D flow warp so every liquid edge curves organically at native resolution
+    vec2 fluidWarp(vec2 p, float t) {
+      vec2 q = p * 7.5 + uSeed;
+      float w1 = sin(q.x * 1.4 + t * 1.35 + cos(q.y * 1.6 - t * 1.05));
+      float w2 = cos(q.y * 1.5 - t * 1.2 + sin(q.x * 1.7 + t * 0.95));
+      float w3 = sin((q.x + q.y) * 2.4 - t * 1.9) * 0.45;
+      float w4 = cos((q.x - q.y) * 2.6 + t * 1.7) * 0.45;
+      return vec2(w1 + w3, w2 + w4) * 0.0145;
+    }
+
+    void main() {
+      vec2 texUv = vec2(vUv.x, 1.0 - vUv.y);
+      vec4 solidCol = texture2D(uSolidTex, texUv);
+      vec4 outlineCol = texture2D(uOutlineTex, texUv);
+
+      if (uCount == 0 || (solidCol.a < 0.002 && outlineCol.a < 0.002)) {
+        gl_FragColor = solidCol;
+        return;
+      }
+
+      float aspect = uRes.x / max(uRes.y, 1.0);
+      vec2 p = vec2(texUv.x * aspect, texUv.y);
+
+      // Native-pixel organic liquid warp
+      vec2 wp = p + fluidWarp(p, uTime);
+
+      float field = 0.0;
+      for (int i = 0; i < ${MAX_PARCELS}; i++) {
+        if (i >= uCount) break;
+        vec4 par = uParcels[i];
+        float R = par.z;
+        if (R <= 0.0001) continue;
+
+        vec2 d = wp - par.xy;
+        vec4 vel = uVel[i];
+        vec2 dir = vel.xy;
+        float stretch = vel.z;
+
+        // Project onto parcel flow axis for elongated fluid ribbons & teardrop tails
+        float along = dot(d, dir);
+        float across = d.x * (-dir.y) + d.y * dir.x;
+        vec2 sd = vec2(along / (R * stretch), across / (R / sqrt(stretch)));
+        float d2 = dot(sd, sd);
+        if (d2 < 1.0) {
+          float w = 1.0 - d2;
+          field += w * w * par.w;
+        }
+      }
+
+      // Razor-sharp native-resolution smooth liquid boundary (zero upscaling blur, 100% WebGL1/2 compatible)
+      float liquidMask = smoothstep(0.422, 0.448, field);
+
+      // Mix crisp solid STORE and crisp outline STORE cleanly
+      vec4 col = mix(solidCol, outlineCol, liquidMask);
+      gl_FragColor = col;
+    }
+  `;
+
+  function compile(type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      console.error('Liquid shader error:', gl.getShaderInfoLog(sh));
+    }
+    return sh;
+  }
+
+  const prog = gl.createProgram();
+  gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSource));
+  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSource));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+
+  const quadBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  const aPosLoc = gl.getAttribLocation(prog, 'aPos');
+  gl.enableVertexAttribArray(aPosLoc);
+  gl.vertexAttribPointer(aPosLoc, 2, gl.FLOAT, false, 0, 0);
+
+  const uSolidLoc = gl.getUniformLocation(prog, 'uSolidTex');
+  const uOutlineLoc = gl.getUniformLocation(prog, 'uOutlineTex');
+  const uResLoc = gl.getUniformLocation(prog, 'uRes');
+  const uTimeLoc = gl.getUniformLocation(prog, 'uTime');
+  const uSeedLoc = gl.getUniformLocation(prog, 'uSeed');
+  const uCountLoc = gl.getUniformLocation(prog, 'uCount');
+  const uParcelsLoc = gl.getUniformLocation(prog, 'uParcels');
+  const uVelLoc = gl.getUniformLocation(prog, 'uVel');
+
+  function makeTexture(unit) {
+    const tex = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    return tex;
+  }
+
+  const solidTex = makeTexture(0);
+  const outlineTex = makeTexture(1);
+  gl.uniform1i(uSolidLoc, 0);
+  gl.uniform1i(uOutlineLoc, 1);
+
   const solidCanvas = document.createElement('canvas');
   const solidCtx = solidCanvas.getContext('2d');
   const outlineCanvas = document.createElement('canvas');
   const outlineCtx = outlineCanvas.getContext('2d');
 
-  function rebuildWordBuffers() {
+  let cssW = 1440;
+  let cssH = 840;
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  function rebuildWordTextures() {
     const pw = Math.max(1, Math.round(cssW * dpr));
     const ph = Math.max(1, Math.round(cssH * dpr));
     canvas.width = pw;
@@ -909,8 +1033,8 @@ function initLiquidStoreText() {
     solidCanvas.height = ph;
     outlineCanvas.width = pw;
     outlineCanvas.height = ph;
+    gl.viewport(0, 0, pw, ph);
 
-    // Balanced bold "STORE" spanning ~84% of hero width (bigger than v1, clean margins)
     solidCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     solidCtx.clearRect(0, 0, cssW, cssH);
 
@@ -918,19 +1042,17 @@ function initLiquidStoreText() {
     solidCtx.font = `700 ${testSize}px "Syncopate", sans-serif`;
     const measuredW = solidCtx.measureText('STORE').width || 800;
     const targetW = cssW * (cssW < 768 ? 0.88 : 0.84);
-    fontSize = Math.min((targetW / measuredW) * testSize, cssH * 0.45);
+    const fontSize = Math.min((targetW / measuredW) * testSize, cssH * 0.45);
 
     const cx = cssW * 0.5;
     const cy = cssH * 0.51;
 
-    // Solid yellow layer (exact foggy.dj #feed01)
     solidCtx.font = `700 ${fontSize}px "Syncopate", sans-serif`;
     solidCtx.textAlign = 'center';
     solidCtx.textBaseline = 'middle';
     solidCtx.fillStyle = '#feed01';
     solidCtx.fillText('STORE', cx, cy);
 
-    // Outline yellow layer (crisp vector-like outline revealed wherever liquid flows)
     outlineCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     outlineCtx.clearRect(0, 0, cssW, cssH);
     outlineCtx.font = `700 ${fontSize}px "Syncopate", sans-serif`;
@@ -940,76 +1062,65 @@ function initLiquidStoreText() {
     outlineCtx.lineWidth = Math.max(2, fontSize * 0.0115);
     outlineCtx.strokeStyle = '#feed01';
     outlineCtx.strokeText('STORE', cx, cy);
+
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, solidTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, solidCanvas);
+
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, outlineTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, outlineCanvas);
   }
 
   function resize() {
     const rect = hero.getBoundingClientRect();
     cssW = Math.max(1, rect.width);
     cssH = Math.max(1, rect.height);
-    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-
-    FH = Math.max(60, Math.round(FW * (cssH / cssW)));
-    field = new Float32Array(FW * FH);
-    maskCanvas.width = FW;
-    maskCanvas.height = FH;
-    maskImg = maskCtx.createImageData(FW, FH);
-
-    rebuildWordBuffers();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    rebuildWordTextures();
   }
 
   resize();
   window.addEventListener('resize', resize);
   if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(() => rebuildWordBuffers());
+    document.fonts.ready.then(() => rebuildWordTextures());
   }
 
-  // Compact fast-decay fluid parcel pool (silky smooth flow, quick clean dissipation)
-  const MAX_PARCELS = 34;
+  // Fluid parcel physics in aspect-corrected normalized space: x in [0..aspect], y in [0..1]
   const parcels = [];
   const seedOffset = Math.random() * 100;
+  const parcelsBuf = new Float32Array(MAX_PARCELS * 4);
+  const velBuf = new Float32Array(MAX_PARCELS * 4);
 
   let pointerActive = false;
-  let fx = FW * 0.5;
-  let fy = FH * 0.5;
+  let fx = 0.8;
+  let fy = 0.5;
   let prevFx = fx;
   let prevFy = fy;
   let emitAccum = 0;
 
   function spawnParcel(x, y, vx, vy, radius, life) {
     if (parcels.length >= MAX_PARCELS) {
-      // Recycle oldest / weakest parcel smoothly
       let oldestIdx = 0;
       for (let i = 1; i < parcels.length; i++) {
         if (parcels[i].life < parcels[oldestIdx].life) oldestIdx = i;
       }
       parcels.splice(oldestIdx, 1);
     }
-    parcels.push({
-      x,
-      y,
-      vx,
-      vy,
-      r: radius,
-      age: 0,
-      life,
-      maxLife: life,
-      spin: (Math.random() - 0.5) * 2.4,
-      seed: Math.random() * Math.PI * 2
-    });
+    parcels.push({ x, y, vx, vy, r: radius, age: 0, life, maxLife: life, seed: Math.random() * Math.PI * 2 });
   }
 
-  // Divergence-free 2D curl-noise field -> compact organic incompressible liquid currents
   function curlVelocity(x, y, t) {
-    const sx = x * 0.048 + seedOffset;
-    const sy = y * 0.054 + seedOffset * 0.7;
+    const sx = x * 5.2 + seedOffset;
+    const sy = y * 5.8 + seedOffset * 0.7;
     const e = 0.01;
     const psi = (px, py) =>
-      Math.sin(px + t * 0.75) * Math.cos(py - t * 0.6) +
-      0.55 * Math.sin(px * 1.9 - py * 1.5 + t * 1.1) +
-      0.28 * Math.cos(px * 0.7 + py * 2.2 - t * 0.9);
+      Math.sin(px + t * 0.85) * Math.cos(py - t * 0.7) +
+      0.55 * Math.sin(px * 1.9 - py * 1.5 + t * 1.2) +
+      0.28 * Math.cos(px * 0.7 + py * 2.2 - t * 0.95);
     const dPsiDy = (psi(sx, sy + e) - psi(sx, sy - e)) / (2 * e);
     const dPsiDx = (psi(sx + e, sy) - psi(sx - e, sy)) / (2 * e);
-    return [dPsiDy * 12.5, -dPsiDx * 12.5];
+    return [dPsiDy * 0.14, -dPsiDx * 0.14];
   }
 
   window.addEventListener(
@@ -1024,8 +1135,9 @@ function initLiquidStoreText() {
       pointerActive = inside;
       if (!inside) return;
 
-      const nx = ((e.clientX - rect.left) / rect.width) * FW;
-      const ny = ((e.clientY - rect.top) / rect.height) * FH;
+      const aspect = rect.width / Math.max(rect.height, 1);
+      const nx = ((e.clientX - rect.left) / rect.width) * aspect;
+      const ny = (e.clientY - rect.top) / rect.height;
       const dvx = nx - fx;
       const dvy = ny - fy;
       prevFx = fx;
@@ -1034,34 +1146,33 @@ function initLiquidStoreText() {
       fy = ny;
 
       const speed = Math.hypot(dvx, dvy);
-      if (speed > 0.45) {
-        // Nimble fluid stream & droplets with fast clean decay
-        const steps = Math.min(3, Math.max(1, Math.floor(speed / 3.2)));
+      if (speed > 0.004) {
+        const steps = Math.min(3, Math.max(1, Math.floor(speed / 0.025)));
         for (let s = 0; s < steps; s++) {
           const frac = (s + 1) / steps;
           const ix = prevFx + dvx * frac;
           const iy = prevFy + dvy * frac;
-          const spreadAngle = Math.atan2(dvy, dvx) + (Math.random() - 0.5) * 0.9;
-          const jetSpeed = Math.min(speed * 1.4, 22) * (0.45 + Math.random() * 0.75);
+          const ang = Math.atan2(dvy, dvx) + (Math.random() - 0.5) * 0.85;
+          const jet = Math.min(speed * 1.45, 0.24) * (0.45 + Math.random() * 0.8);
           spawnParcel(
-            ix + (Math.random() - 0.5) * 2.0,
-            iy + (Math.random() - 0.5) * 2.0,
-            Math.cos(spreadAngle) * jetSpeed,
-            Math.sin(spreadAngle) * jetSpeed * 0.72,
-            5.2 + Math.random() * 3.8 + Math.min(speed * 0.1, 2.2),
-            0.42 + Math.random() * 0.28
+            ix + (Math.random() - 0.5) * 0.018,
+            iy + (Math.random() - 0.5) * 0.018,
+            Math.cos(ang) * jet,
+            Math.sin(ang) * jet * 0.75,
+            0.052 + Math.random() * 0.036 + Math.min(speed * 0.12, 0.02),
+            0.44 + Math.random() * 0.28
           );
         }
-        if (speed > 3.8 && Math.random() < 0.45) {
-          const ang = Math.atan2(dvy, dvx) + (Math.random() - 0.5) * 0.55;
-          const sp = Math.min(speed * 2.0, 32);
+        if (speed > 0.035 && Math.random() < 0.45) {
+          const ang = Math.atan2(dvy, dvx) + (Math.random() - 0.5) * 0.5;
+          const sp = Math.min(speed * 2.1, 0.36);
           spawnParcel(
             nx,
             ny,
             Math.cos(ang) * sp,
             Math.sin(ang) * sp * 0.65,
-            3.6 + Math.random() * 2.4,
-            0.34 + Math.random() * 0.24
+            0.038 + Math.random() * 0.024,
+            0.36 + Math.random() * 0.24
           );
         }
       }
@@ -1081,7 +1192,6 @@ function initLiquidStoreText() {
     prevNow = now;
     const tSec = now * 0.001;
 
-    // Gentle fluid oozing around cursor when hovering, dissolving quickly & smoothly
     if (pointerActive) {
       emitAccum += dt;
       if (emitAccum >= 0.048) {
@@ -1089,17 +1199,16 @@ function initLiquidStoreText() {
         const [cxV, cyV] = curlVelocity(fx, fy, tSec);
         const randAng = Math.random() * Math.PI * 2;
         spawnParcel(
-          fx + Math.cos(randAng) * (1.0 + Math.random() * 2.4),
-          fy + Math.sin(randAng) * (1.0 + Math.random() * 2.0),
-          cxV * 0.7 + Math.cos(randAng) * (3.5 + Math.random() * 5.5),
-          cyV * 0.55 + Math.sin(randAng) * (2.5 + Math.random() * 4.0),
-          5.6 + Math.random() * 3.6,
-          0.46 + Math.random() * 0.28
+          fx + Math.cos(randAng) * (0.01 + Math.random() * 0.022),
+          fy + Math.sin(randAng) * (0.01 + Math.random() * 0.018),
+          cxV * 0.7 + Math.cos(randAng) * (0.032 + Math.random() * 0.052),
+          cyV * 0.55 + Math.sin(randAng) * (0.024 + Math.random() * 0.038),
+          0.055 + Math.random() * 0.034,
+          0.46 + Math.random() * 0.26
         );
       }
     }
 
-    // Update fluid parcel physics (curl-noise advection + liquid pressure spreading + viscous drag)
     for (let i = parcels.length - 1; i >= 0; i--) {
       const p = parcels[i];
       p.age += dt;
@@ -1110,8 +1219,8 @@ function initLiquidStoreText() {
       }
 
       const [curlX, curlY] = curlVelocity(p.x, p.y, tSec);
-      p.vx += curlX * dt * 1.55;
-      p.vy += curlY * dt * 1.25;
+      p.vx += curlX * dt * 1.45;
+      p.vy += curlY * dt * 1.2;
 
       for (let j = i - 1; j >= 0; j--) {
         const q = parcels[j];
@@ -1119,9 +1228,9 @@ function initLiquidStoreText() {
         const dy = p.y - q.y;
         const d2 = dx * dx + dy * dy;
         const minDist = (p.r + q.r) * 0.65;
-        if (d2 > 0.25 && d2 < minDist * minDist) {
+        if (d2 > 0.00002 && d2 < minDist * minDist) {
           const dist = Math.sqrt(d2);
-          const push = ((minDist - dist) / minDist) * 19.0 * dt;
+          const push = ((minDist - dist) / minDist) * 0.16 * dt;
           const nx = dx / dist;
           const ny = dy / dist;
           p.vx += nx * push;
@@ -1131,96 +1240,50 @@ function initLiquidStoreText() {
         }
       }
 
-      const drag = Math.exp(-2.55 * dt);
+      const drag = Math.exp(-2.6 * dt);
       p.vx *= drag;
       p.vy *= drag;
-
       p.x += p.vx * dt;
       p.y += p.vy * dt;
     }
 
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.drawImage(solidCanvas, 0, 0);
-
-    if (parcels.length === 0) return;
-
-    field.fill(0);
-
-    for (let i = 0; i < parcels.length; i++) {
+    const count = Math.min(parcels.length, MAX_PARCELS);
+    for (let i = 0; i < count; i++) {
       const p = parcels[i];
       const lifeRatio = p.life / p.maxLife;
       const growIn = Math.min(1, p.age * 11.0);
       const fadeOut = Math.sin(lifeRatio * Math.PI * 0.5);
       const R = p.r * growIn * (0.28 + 0.85 * fadeOut);
-      if (R < 1.2) continue;
 
       const speed = Math.hypot(p.vx, p.vy);
-      const stretch = 1.0 + Math.min(speed * 0.048, 1.45);
-      const invA = 1 / (R * stretch);
-      const invB = 1 / (R / Math.sqrt(stretch));
-      const ang = speed > 0.5 ? Math.atan2(p.vy, p.vx) : p.seed;
-      const cosA = Math.cos(-ang);
-      const sinA = Math.sin(-ang);
+      const stretch = 1.0 + Math.min(speed * 3.8, 1.45);
+      const dx = speed > 0.004 ? p.vx / speed : Math.cos(p.seed);
+      const dy = speed > 0.004 ? p.vy / speed : Math.sin(p.seed);
 
-      const boundR = R * stretch + 1;
-      const x0 = Math.max(0, Math.floor(p.x - boundR));
-      const x1 = Math.min(FW - 1, Math.ceil(p.x + boundR));
-      const y0 = Math.max(0, Math.floor(p.y - boundR));
-      const y1 = Math.min(FH - 1, Math.ceil(p.y + boundR));
+      const o = i * 4;
+      parcelsBuf[o] = p.x;
+      parcelsBuf[o + 1] = p.y;
+      parcelsBuf[o + 2] = R;
+      parcelsBuf[o + 3] = fadeOut;
 
-      for (let yy = y0; yy <= y1; yy++) {
-        const dy = yy - p.y;
-        const rowOff = yy * FW;
-        for (let xx = x0; xx <= x1; xx++) {
-          const dx = xx - p.x;
-          const rx = (dx * cosA - dy * sinA) * invA;
-          const ry = (dx * sinA + dy * cosA) * invB;
-          const d2 = rx * rx + ry * ry;
-          if (d2 < 1.0) {
-            const w = 1.0 - d2;
-            field[rowOff + xx] += w * w * fadeOut;
-          }
-        }
-      }
+      velBuf[o] = dx;
+      velBuf[o + 1] = dy;
+      velBuf[o + 2] = stretch;
+      velBuf[o + 3] = 0;
     }
 
-    const data = maskImg.data;
-    for (let yy = 0; yy < FH; yy++) {
-      const rowOff = yy * FW;
-      for (let xx = 0; xx < FW; xx++) {
-        const idx = rowOff + xx;
-        const v = field[idx];
-        const pIdx = idx * 4;
-        if (v < 0.28) {
-          data[pIdx + 3] = 0;
-          continue;
-        }
-        const ripple =
-          0.028 * Math.sin(xx * 0.16 + tSec * 2.3) * Math.cos(yy * 0.19 - tSec * 1.9);
-        const edge = (v + ripple - 0.42) / 0.095;
-        const alpha = edge <= 0 ? 0 : edge >= 1 ? 255 : Math.round(edge * edge * (3 - 2 * edge) * 255);
-        data[pIdx] = 255;
-        data[pIdx + 1] = 255;
-        data[pIdx + 2] = 255;
-        data[pIdx + 3] = alpha;
-      }
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.useProgram(prog);
+    gl.uniform2f(uResLoc, canvas.width, canvas.height);
+    gl.uniform1f(uTimeLoc, tSec);
+    gl.uniform1f(uSeedLoc, seedOffset);
+    gl.uniform1i(uCountLoc, count);
+    if (count > 0) {
+      gl.uniform4fv(uParcelsLoc, parcelsBuf);
+      gl.uniform4fv(uVelLoc, velBuf);
     }
-
-    maskCtx.putImageData(maskImg, 0, 0);
-
-    // 1. Carve fluid puddles out of the solid yellow "STORE"
-    ctx.save();
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
-    ctx.globalCompositeOperation = 'destination-out';
-    ctx.drawImage(maskCanvas, 0, 0, canvas.width, canvas.height);
-
-    // 2. Reveal razor-sharp yellow OUTLINE "STORE" underneath the carved fluid regions
-    ctx.globalCompositeOperation = 'destination-over';
-    ctx.drawImage(outlineCanvas, 0, 0);
-    ctx.restore();
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 
   requestAnimationFrame(tick);

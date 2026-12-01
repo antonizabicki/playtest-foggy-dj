@@ -131,50 +131,67 @@ function attachClothShader(material, sharedUniforms) {
       uniform float uWind;
       uniform vec3 uMeta; // x=minY, y=height, z=maxAbsX
       uniform vec4 uRipples[${MAX_RIPPLES}];    // xyz=localPos, w=birthTime
-      uniform vec4 uRippleDirs[${MAX_RIPPLES}]; // xyz=localNormal, w=strength
+      uniform vec4 uRippleDirs[${MAX_RIPPLES}]; // xy=localBrushSwipeDir, z=localNormalZ, w=strength
 
       vec3 calcClothOffset(vec3 p) {
         float ny = clamp((p.y - uMeta.x) / uMeta.y, 0.0, 1.0);
         float nx = abs(p.x) / uMeta.z;
 
-        // Subtle organic wind ripples in lower folds & sleeve cuffs (collar stays structured)
-        float hemW = pow(1.0 - smoothstep(0.0, 0.76, ny), 1.55);
-        float cuffW = smoothstep(0.62, 0.96, nx) * smoothstep(0.28, 0.62, ny) * 0.55;
-        float windW = min(1.0, hemW + cuffW);
+        // Collar top stays grounded; torso & sleeves fold naturally
+        float collarPin = 1.0 - smoothstep(0.88, 1.0, ny) * 0.8;
 
-        vec3 off = vec3(0.0);
-        if (windW > 0.002) {
-          float r1 = sin(p.x * 19.0 - p.y * 8.5 + uTime * 2.45 + p.z * 11.0);
-          float r2 = sin(p.x * 31.0 + p.y * 15.0 - uTime * 3.6 + 1.4) * 0.45;
-          float r3 = cos(p.y * 22.0 - uTime * 1.9 + p.x * 12.0) * 0.35;
-          float breeze = (r1 + r2 + r3) * 0.0044 * uWind * windW;
-          float side = sin(p.y * 14.0 + uTime * 2.1 + p.x * 9.0) * 0.002 * uWind * windW;
-          off.x += side * (p.x >= 0.0 ? 1.0 : -1.0);
-          off.y += breeze * 0.24;
-          off.z += breeze;
-        }
+        // Interactive cursor air-stream: shifts ambient wind creases + sculpts smooth new directional fabric folds
+        vec2 windPhaseShift = vec2(0.0);
+        vec3 foldOff = vec3(0.0);
 
-        // Interactive cursor-brush cloth ripples radiating smoothly across the fabric
-        float collarPin = 1.0 - smoothstep(0.90, 1.0, ny) * 0.72;
         for (int i = 0; i < ${MAX_RIPPLES}; i++) {
           float birth = uRipples[i].w;
           float age = uTime - birth;
-          if (birth > 0.0 && age >= 0.0 && age < 1.15) {
+          if (birth > 0.0 && age >= 0.0 && age < 1.9) {
             vec3 dVec = p - uRipples[i].xyz;
             float d2 = dot(dVec, dVec);
-            if (d2 < 0.14) {
-              float d = sqrt(d2);
-              float waveR = age * 0.56;
-              float ring = exp(-pow((d - waveR) / 0.062, 2.0));
-              float tDecay = exp(-age * 2.85);
-              float dDecay = exp(-d * 3.2);
-              float wave = sin((d - waveR) * 54.0) * 0.0165 * ring;
-              float dimple = -0.0075 * exp(-d2 / 0.0026) * exp(-age * 5.6);
-              float amp = (wave + dimple) * uRippleDirs[i].w * tDecay * dDecay * collarPin;
-              off += uRippleDirs[i].xyz * amp;
+            if (d2 < 0.22) {
+              // Smooth envelope: gentle swell in, gradual cloth settle (zero jitter/vibration!)
+              float envIn = smoothstep(0.0, 0.22, age);
+              float envOut = exp(-age * 1.65);
+              float spatial = exp(-d2 * 16.5);
+              float str = uRippleDirs[i].w * envIn * envOut * spatial * collarPin;
+
+              vec2 swipe = uRippleDirs[i].xy;
+              // Gently push the ambient air-fold phase along the cursor brush direction
+              windPhaseShift += swipe * str * 2.4;
+
+              // Sculpt a smooth, elongated cotton crease perpendicular to the brush stroke (one broad crest + soft trough)
+              float along = dot(dVec.xy, swipe) - age * 0.14;
+              float across = dVec.x * (-swipe.y) + dVec.y * swipe.x;
+              float creaseProfile = sin(along * 15.0) * exp(-along * along * 28.0) * exp(-across * across * 14.0);
+              float pillowBillow = exp(-d2 * 22.0) * 0.42;
+
+              float zSign = uRippleDirs[i].z >= 0.0 ? 1.0 : -1.0;
+              foldOff.z += zSign * (creaseProfile * 0.022 + pillowBillow * 0.011) * str;
+              foldOff.xy += swipe * (creaseProfile * 0.008 + pillowBillow * 0.006) * str;
             }
           }
         }
+
+        // Ambient natural air creases (manipulated smoothly by cursor windPhaseShift)
+        float hemW = pow(1.0 - smoothstep(0.0, 0.78, ny), 1.45);
+        float cuffW = smoothstep(0.60, 0.96, nx) * smoothstep(0.26, 0.62, ny) * 0.55;
+        float windW = min(1.0, hemW + cuffW + length(windPhaseShift) * 0.18);
+
+        vec3 off = foldOff;
+        if (windW > 0.002) {
+          vec2 fp = p.xy - windPhaseShift * 0.08;
+          float r1 = sin(fp.x * 16.0 - fp.y * 7.5 + uTime * 2.1 + p.z * 9.0);
+          float r2 = sin(fp.x * 26.0 + fp.y * 12.0 - uTime * 2.9 + 1.4) * 0.42;
+          float r3 = cos(fp.y * 19.0 - uTime * 1.65 + fp.x * 10.0) * 0.35;
+          float breeze = (r1 + r2 + r3) * 0.0046 * uWind * windW;
+          float side = sin(fp.y * 12.0 + uTime * 1.85 + fp.x * 8.0) * 0.002 * uWind * windW;
+          off.x += side * (p.x >= 0.0 ? 1.0 : -1.0);
+          off.y += breeze * 0.22;
+          off.z += breeze;
+        }
+
         return off;
       }`
     );
@@ -425,7 +442,9 @@ export function initHeroTee3D(onSnapshotReady) {
   window.addEventListener(
     'mousemove',
     e => {
-      const moveDist = Math.hypot(e.clientX - lastClientX, e.clientY - lastClientY);
+      const moveX = e.clientX - lastClientX;
+      const moveY = e.clientY - lastClientY;
+      const moveDist = Math.hypot(moveX, moveY);
       lastClientX = e.clientX;
       lastClientY = e.clientY;
 
@@ -440,7 +459,7 @@ export function initHeroTee3D(onSnapshotReady) {
       }
 
       const nowSec = performance.now() * 0.001;
-      if (shirtMeshRef && moveDist > 1.5 && nowSec - lastRippleTime > 0.036) {
+      if (shirtMeshRef && moveDist > 2.0 && nowSec - lastRippleTime > 0.055) {
         const rect = container.getBoundingClientRect();
         if (
           e.clientX >= rect.left &&
@@ -455,13 +474,25 @@ export function initHeroTee3D(onSnapshotReady) {
           if (hits.length > 0) {
             const hit = hits[0];
             const localPt = shirtMeshRef.worldToLocal(hit.point.clone());
-            if (localPt.distanceTo(lastHitLocal) > 0.016 || nowSec - lastRippleTime > 0.14) {
+            if (localPt.distanceTo(lastHitLocal) > 0.025 || nowSec - lastRippleTime > 0.18) {
+              // Convert screen swipe vector into mesh-local XY direction so creases fold along the brush stroke
+              const prevPt = lastHitLocal.x < 50 ? lastHitLocal : localPt;
+              let sdx = localPt.x - prevPt.x;
+              let sdy = localPt.y - prevPt.y;
+              const slen = Math.hypot(sdx, sdy);
+              if (slen > 0.005) {
+                sdx /= slen;
+                sdy /= slen;
+              } else {
+                sdx = moveX / moveDist;
+                sdy = -moveY / moveDist;
+              }
               lastHitLocal.copy(localPt);
               lastRippleTime = nowSec;
-              const n = hit.face ? hit.face.normal : new THREE.Vector3(0, 0, 1);
-              const str = THREE.MathUtils.clamp(0.75 + moveDist * 0.025, 0.75, 1.8);
+              const nz = hit.face ? hit.face.normal.z : 1;
+              const str = THREE.MathUtils.clamp(0.7 + moveDist * 0.02, 0.7, 1.55);
               sharedUniforms.uRipples.value[rippleCursor].set(localPt.x, localPt.y, localPt.z, nowSec);
-              sharedUniforms.uRippleDirs.value[rippleCursor].set(n.x, n.y, n.z, str);
+              sharedUniforms.uRippleDirs.value[rippleCursor].set(sdx, sdy, nz, str);
               rippleCursor = (rippleCursor + 1) % MAX_RIPPLES;
             }
           }
