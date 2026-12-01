@@ -370,7 +370,7 @@ main {
   overflow: hidden;
 }
 
-/* Full-hero massive fluid-simulated STORE canvas (rises from below after 3D shirt enters) */
+/* Full-hero smooth WebGL STORE canvas (glow baked once into texture — zero per-frame CSS blur lag!) */
 .hero-store-canvas {
   position: absolute;
   inset: 0;
@@ -380,7 +380,6 @@ main {
   display: block;
   pointer-events: none;
   user-select: none;
-  filter: drop-shadow(0 0 24px rgba(254, 237, 1, 0.24));
   opacity: 0;
   transform: translateY(74px);
   transition: opacity 1.0s cubic-bezier(0.16, 1, 0.3, 1) 0.28s,

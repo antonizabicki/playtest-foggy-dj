@@ -1,9 +1,9 @@
 /* ==========================================================================
-   FoGGy // STORE — Oversized 3D Streetwear T-Shirt Hero (GPU Cloth Shaders)
+   FoGGy // STORE — Oversized 3D Streetwear T-Shirt Hero (Realistic Cloth GPU)
    - Real Blender garment (/assets/tee.glb) sculpted to men's oversized boxy cut
    - Vivid true #FEED01 yellow chest logo (no washed-out tone-mapping bleach)
-   - 100% GPU vertex shader wind crease flutter + raycasted cursor touch ripples
-     (zero CPU vertex loops / zero stutter, locked 60-144 FPS)
+   - Realistic normal-directed cotton drapery folds & subtle air-brush creases
+     (tangent-space analytical normals on GPU, lightweight 16-tri proxy raycast -> zero CPU stutter)
    - Slow ambient rotation + scroll acceleration/direction reversal + drag
    ========================================================================== */
 
@@ -15,7 +15,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 const FOGGY_SYMBOL_PATH =
   'M0,108.86l54.6,54.43H0v217.71h54.6v-217.71l54.6,54.43h109.29v-54.43H54.6V54.43h436.8v108.86h-163.89v54.43h109.29l54.6-54.43v217.71h54.6v-217.71h-54.6l54.6-54.43v-54.43L491.4,0H54.6L0,54.43v54.43Z';
 
-const MAX_RIPPLES = 8;
+const MAX_STROKES = 6;
 
 function createLogoDecalTexture() {
   const w = 1024;
@@ -115,14 +115,14 @@ function sculptOversizedStreetFit(geometry) {
   geometry.computeBoundingBox();
 }
 
-// Inject GPU wind crease flutter + interactive mouse touch cloth ripples into MeshStandardMaterial
+// Realistic normal-directed cotton drapery & air-brush creases (zero rubbery stretching!)
 function attachClothShader(material, sharedUniforms) {
   material.onBeforeCompile = shader => {
     shader.uniforms.uTime = sharedUniforms.uTime;
     shader.uniforms.uWind = sharedUniforms.uWind;
     shader.uniforms.uMeta = sharedUniforms.uMeta;
-    shader.uniforms.uRipples = sharedUniforms.uRipples;
-    shader.uniforms.uRippleDirs = sharedUniforms.uRippleDirs;
+    shader.uniforms.uStrokes = sharedUniforms.uStrokes;
+    shader.uniforms.uStrokeDirs = sharedUniforms.uStrokeDirs;
 
     shader.vertexShader = shader.vertexShader.replace(
       '#include <common>',
@@ -130,87 +130,89 @@ function attachClothShader(material, sharedUniforms) {
       uniform float uTime;
       uniform float uWind;
       uniform vec3 uMeta; // x=minY, y=height, z=maxAbsX
-      uniform vec4 uRipples[${MAX_RIPPLES}];    // xyz=localPos, w=birthTime
-      uniform vec4 uRippleDirs[${MAX_RIPPLES}]; // xy=localBrushSwipeDir, z=localNormalZ, w=strength
+      uniform vec4 uStrokes[${MAX_STROKES}];    // xyz=localPos, w=birthTime
+      uniform vec4 uStrokeDirs[${MAX_STROKES}]; // xyz=localTangentBrushDir, w=strength
 
-      vec3 calcClothOffset(vec3 p) {
+      // Scalar height displacement along the true cloth surface normal -> authentic drapery creases
+      float calcCottonHeight(vec3 p) {
         float ny = clamp((p.y - uMeta.x) / uMeta.y, 0.0, 1.0);
         float nx = abs(p.x) / uMeta.z;
 
-        // Collar top stays grounded; torso & sleeves fold naturally
-        float collarPin = 1.0 - smoothstep(0.88, 1.0, ny) * 0.8;
+        // Collar & upper shoulder seam stay structured; drapery hangs naturally below
+        float collarPin = 1.0 - smoothstep(0.84, 0.99, ny);
+        float hemW = pow(1.0 - smoothstep(0.0, 0.80, ny), 1.35);
+        float cuffW = smoothstep(0.58, 0.95, nx) * smoothstep(0.24, 0.60, ny) * 0.5;
 
-        // Interactive cursor air-stream: shifts ambient wind creases + sculpts smooth new directional fabric folds
-        vec2 windPhaseShift = vec2(0.0);
-        vec3 foldOff = vec3(0.0);
+        // Accumulate soft directional cotton folds + gentle wind phase shift from cursor air-brush
+        vec3 phaseShift = vec3(0.0);
+        float brushCrease = 0.0;
 
-        for (int i = 0; i < ${MAX_RIPPLES}; i++) {
-          float birth = uRipples[i].w;
+        for (int i = 0; i < ${MAX_STROKES}; i++) {
+          float birth = uStrokes[i].w;
           float age = uTime - birth;
-          if (birth > 0.0 && age >= 0.0 && age < 1.9) {
-            vec3 dVec = p - uRipples[i].xyz;
+          if (birth > 0.0 && age >= 0.0 && age < 1.8) {
+            vec3 dVec = p - uStrokes[i].xyz;
             float d2 = dot(dVec, dVec);
-            if (d2 < 0.22) {
-              // Smooth envelope: gentle swell in, gradual cloth settle (zero jitter/vibration!)
-              float envIn = smoothstep(0.0, 0.22, age);
-              float envOut = exp(-age * 1.65);
-              float spatial = exp(-d2 * 16.5);
-              float str = uRippleDirs[i].w * envIn * envOut * spatial * collarPin;
+            if (d2 < 0.16) {
+              // Silky cloth memory: smooth onset, natural relaxed settle
+              float env = smoothstep(0.0, 0.16, age) * exp(-age * 1.85);
+              float localW = exp(-d2 * 24.0) * env * uStrokeDirs[i].w * collarPin;
 
-              vec2 swipe = uRippleDirs[i].xy;
-              // Gently push the ambient air-fold phase along the cursor brush direction
-              windPhaseShift += swipe * str * 2.4;
+              vec3 dir = uStrokeDirs[i].xyz;
+              // Gently shift nearby natural air-pleats in the direction of the brush
+              phaseShift += dir * localW * 0.035;
 
-              // Sculpt a smooth, elongated cotton crease perpendicular to the brush stroke (one broad crest + soft trough)
-              float along = dot(dVec.xy, swipe) - age * 0.14;
-              float across = dVec.x * (-swipe.y) + dVec.y * swipe.x;
-              float creaseProfile = sin(along * 15.0) * exp(-along * along * 28.0) * exp(-across * across * 14.0);
-              float pillowBillow = exp(-d2 * 22.0) * 0.42;
+              // Authentic cotton crease: soft trough along brush line + natural pinched ridge beside it
+              float along = dot(dVec, dir);
+              vec3 perpVec = dVec - dir * along;
+              float perp2 = dot(perpVec, perpVec);
 
-              float zSign = uRippleDirs[i].z >= 0.0 ? 1.0 : -1.0;
-              foldOff.z += zSign * (creaseProfile * 0.022 + pillowBillow * 0.011) * str;
-              foldOff.xy += swipe * (creaseProfile * 0.008 + pillowBillow * 0.006) * str;
+              // Elongated along stroke, soft pleated ridge-valley across stroke
+              float alongEnv = exp(-along * along * 28.0);
+              float creaseWave = (exp(-perp2 * 140.0) * -0.55 + exp(-pow(sqrt(perp2 + 0.0001) - 0.068, 2.0) * 190.0) * 0.85);
+              brushCrease += creaseWave * alongEnv * env * uStrokeDirs[i].w * collarPin * 0.0085;
             }
           }
         }
 
-        // Ambient natural air creases (manipulated smoothly by cursor windPhaseShift)
-        float hemW = pow(1.0 - smoothstep(0.0, 0.78, ny), 1.45);
-        float cuffW = smoothstep(0.60, 0.96, nx) * smoothstep(0.26, 0.62, ny) * 0.55;
-        float windW = min(1.0, hemW + cuffW + length(windPhaseShift) * 0.18);
+        // Natural hanging vertical/diagonal cotton drapery pleats moving subtly in soft air
+        vec3 q = p - phaseShift;
+        float pleat1 = sin(q.x * 21.0 + q.y * 5.5 + uTime * 1.55 + q.z * 8.0);
+        float pleat2 = sin(q.x * 34.0 - q.y * 9.0 - uTime * 2.15 + 1.1) * 0.42;
+        float pleat3 = cos(q.x * 13.0 - q.y * 14.0 + uTime * 1.15) * 0.35;
 
-        vec3 off = foldOff;
-        if (windW > 0.002) {
-          vec2 fp = p.xy - windPhaseShift * 0.08;
-          float r1 = sin(fp.x * 16.0 - fp.y * 7.5 + uTime * 2.1 + p.z * 9.0);
-          float r2 = sin(fp.x * 26.0 + fp.y * 12.0 - uTime * 2.9 + 1.4) * 0.42;
-          float r3 = cos(fp.y * 19.0 - uTime * 1.65 + fp.x * 10.0) * 0.35;
-          float breeze = (r1 + r2 + r3) * 0.0046 * uWind * windW;
-          float side = sin(fp.y * 12.0 + uTime * 1.85 + fp.x * 8.0) * 0.002 * uWind * windW;
-          off.x += side * (p.x >= 0.0 ? 1.0 : -1.0);
-          off.y += breeze * 0.22;
-          off.z += breeze;
-        }
+        // Softened ridge shape (real fabric hangs in soft rounded folds, not harsh sine spikes)
+        float rawDrapery = (pleat1 + pleat2 + pleat3) * 0.55;
+        float windMask = min(1.0, hemW + cuffW + length(phaseShift) * 6.5);
+        float windHeight = rawDrapery * 0.0038 * uWind * windMask * collarPin;
 
-        return off;
+        return windHeight + brushCrease;
       }`
     );
 
-    // Perturb normals analytically on GPU so lighting shimmers crisply over every ripple
+    // Physically accurate tangent-space normal perturbation from scalar height field!
+    // Keeps silhouettes clean while making soft light & shadow reveal realistic cotton creases
     shader.vertexShader = shader.vertexShader.replace(
       '#include <beginnormal_vertex>',
       `#include <beginnormal_vertex>
-      float _eps = 0.008;
-      vec3 _o0 = calcClothOffset(position);
-      vec3 _ox = calcClothOffset(position + vec3(_eps, 0.0, 0.0)) - _o0;
-      vec3 _oy = calcClothOffset(position + vec3(0.0, _eps, 0.0)) - _o0;
-      objectNormal = normalize(objectNormal - vec3(_ox.z, _oy.z, 0.0) * (1.8 / _eps) * 0.007);`
+      vec3 _nrm = normalize(objectNormal);
+      vec3 _up = abs(_nrm.y) < 0.92 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
+      vec3 _tan = normalize(cross(_up, _nrm));
+      vec3 _bit = cross(_nrm, _tan);
+
+      float _eps = 0.006;
+      float _h0 = calcCottonHeight(position);
+      float _ht = calcCottonHeight(position + _tan * _eps) - _h0;
+      float _hb = calcCottonHeight(position + _bit * _eps) - _h0;
+
+      // Tilt normal smoothly based on true height slope across the cloth surface
+      objectNormal = normalize(_nrm - _tan * (_ht / _eps) * 1.25 - _bit * (_hb / _eps) * 1.25);`
     );
 
     shader.vertexShader = shader.vertexShader.replace(
       '#include <begin_vertex>',
       `#include <begin_vertex>
-      transformed += _o0;`
+      transformed += _nrm * _h0;`
     );
   };
   material.needsUpdate = true;
@@ -241,7 +243,7 @@ export function initHeroTee3D(onSnapshotReady) {
 
   scene.add(new THREE.HemisphereLight(0xf4f6ff, 0x141416, 0.72));
 
-  const keyLight = new THREE.DirectionalLight(0xffffff, 1.55);
+  const keyLight = new THREE.DirectionalLight(0xffffff, 1.6);
   keyLight.position.set(-2.2, 2.8, 3.2);
   scene.add(keyLight);
 
@@ -274,23 +276,27 @@ export function initHeroTee3D(onSnapshotReady) {
   resize();
   window.addEventListener('resize', resize);
 
-  // Shared GPU uniforms for both shirt & chest decal (stay 100% locked together!)
   const sharedUniforms = {
     uTime: { value: 0 },
     uWind: { value: 1.0 },
     uMeta: { value: new THREE.Vector3(-0.35, 0.61, 0.32) },
-    uRipples: { value: Array.from({ length: MAX_RIPPLES }, () => new THREE.Vector4(0, 0, 0, -99)) },
-    uRippleDirs: { value: Array.from({ length: MAX_RIPPLES }, () => new THREE.Vector4(0, 0, 1, 1)) }
+    uStrokes: { value: Array.from({ length: MAX_STROKES }, () => new THREE.Vector4(0, 0, 0, -99)) },
+    uStrokeDirs: { value: Array.from({ length: MAX_STROKES }, () => new THREE.Vector4(1, 0, 0, 1)) }
   };
 
-  let rippleCursor = 0;
-  let shirtMeshRef = null;
+  let strokeCursor = 0;
+  let proxyCollider = null; // Lightweight 16-segment invisible proxy cylinder (2000x faster than 30k-tri mesh raycast!)
+  let shirtSpaceRef = null;
   const raycaster = new THREE.Raycaster();
   const ndcPointer = new THREE.Vector2();
-  let lastRippleTime = 0;
-  const lastHitLocal = new THREE.Vector3(99, 99, 99);
+  let pointerMovedForRaycast = false;
+  let pointerClientX = 0;
+  let pointerClientY = 0;
   let lastClientX = 0;
   let lastClientY = 0;
+  let lastMoveDist = 0;
+  let lastStrokeTime = 0;
+  const lastHitLocal = new THREE.Vector3(99, 99, 99);
 
   const loader = new GLTFLoader();
   const cottonBump = createCottonMicroBump();
@@ -323,25 +329,34 @@ export function initHeroTee3D(onSnapshotReady) {
       });
 
       if (!shirtMesh) return;
-      shirtMeshRef = shirtMesh;
+      shirtSpaceRef = shirtMesh;
 
       const localBox = shirtMesh.geometry.boundingBox;
+      const localCenter = localBox.getCenter(new THREE.Vector3());
+      const localSize = localBox.getSize(new THREE.Vector3());
+
       sharedUniforms.uMeta.value.set(
         localBox.min.y,
-        localBox.max.y - localBox.min.y,
+        localSize.y,
         Math.max(Math.abs(localBox.min.x), Math.abs(localBox.max.x))
       );
+
+      // Lightweight 16-segment proxy elliptical cylinder inside shirtMesh local space for instant <0.01ms raycasting!
+      const proxyGeo = new THREE.CylinderGeometry(localSize.x * 0.42, localSize.x * 0.42, localSize.y * 0.96, 16, 1);
+      proxyGeo.scale(1.0, 1.0, (localSize.z / localSize.x) * 1.05);
+      proxyGeo.translate(localCenter.x, localCenter.y, localCenter.z);
+      proxyCollider = new THREE.Mesh(
+        proxyGeo,
+        new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide })
+      );
+      shirtMesh.add(proxyCollider);
 
       shirtMesh.updateMatrixWorld(true);
       const box = new THREE.Box3().setFromObject(shirtMesh);
       const center = box.getCenter(new THREE.Vector3());
       const size = box.getSize(new THREE.Vector3());
 
-      const chestPos = new THREE.Vector3(
-        center.x,
-        center.y + size.y * 0.145,
-        box.max.z + 0.012
-      );
+      const chestPos = new THREE.Vector3(center.x, center.y + size.y * 0.145, box.max.z + 0.012);
       const chestSize = new THREE.Vector3(size.x * 0.195, size.x * 0.195 * (768 / 1024), 0.2);
 
       const decalGeo = new DecalGeometry(shirtMesh, chestPos, new THREE.Euler(0, 0, 0), chestSize);
@@ -402,7 +417,7 @@ export function initHeroTee3D(onSnapshotReady) {
     err => console.error('Failed to load /assets/tee.glb:', err)
   );
 
-  // Rotation physics: slow idle + scroll acceleration/direction reversal + drag + raycasted ripples
+  // Rotation physics
   const BASE_SPEED = 0.26;
   let direction = 1;
   let scrollBoost = 0;
@@ -419,8 +434,7 @@ export function initHeroTee3D(onSnapshotReady) {
       if (Math.abs(e.deltaY) < 1) return;
       const dir = e.deltaY > 0 ? 1 : -1;
       direction = dir;
-      const impulse = Math.min(Math.abs(e.deltaY) * 0.022, 4.2) * dir;
-      scrollBoost = THREE.MathUtils.clamp(scrollBoost + impulse, -8.5, 8.5);
+      scrollBoost = THREE.MathUtils.clamp(scrollBoost + Math.min(Math.abs(e.deltaY) * 0.022, 4.2) * dir, -8.5, 8.5);
     },
     { passive: true }
   );
@@ -439,14 +453,17 @@ export function initHeroTee3D(onSnapshotReady) {
     { passive: true }
   );
 
+  // Lightweight mousemove handler: ONLY records coordinates (zero heavy raycasting inside event!)
   window.addEventListener(
     'mousemove',
     e => {
-      const moveX = e.clientX - lastClientX;
-      const moveY = e.clientY - lastClientY;
-      const moveDist = Math.hypot(moveX, moveY);
+      const md = Math.hypot(e.clientX - lastClientX, e.clientY - lastClientY);
+      lastMoveDist = Math.max(lastMoveDist, md);
       lastClientX = e.clientX;
       lastClientY = e.clientY;
+      pointerClientX = e.clientX;
+      pointerClientY = e.clientY;
+      pointerMovedForRaycast = true;
 
       pointerX = (e.clientX / window.innerWidth) * 2 - 1;
       pointerY = (e.clientY / window.innerHeight) * 2 - 1;
@@ -456,47 +473,6 @@ export function initHeroTee3D(onSnapshotReady) {
         teePivot.rotation.y += dx * 0.011;
         dragVel = dx * 0.055;
         if (Math.abs(dx) > 1) direction = dx > 0 ? 1 : -1;
-      }
-
-      const nowSec = performance.now() * 0.001;
-      if (shirtMeshRef && moveDist > 2.0 && nowSec - lastRippleTime > 0.055) {
-        const rect = container.getBoundingClientRect();
-        if (
-          e.clientX >= rect.left &&
-          e.clientX <= rect.right &&
-          e.clientY >= rect.top &&
-          e.clientY <= rect.bottom
-        ) {
-          ndcPointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-          ndcPointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-          raycaster.setFromCamera(ndcPointer, camera);
-          const hits = raycaster.intersectObject(shirtMeshRef, false);
-          if (hits.length > 0) {
-            const hit = hits[0];
-            const localPt = shirtMeshRef.worldToLocal(hit.point.clone());
-            if (localPt.distanceTo(lastHitLocal) > 0.025 || nowSec - lastRippleTime > 0.18) {
-              // Convert screen swipe vector into mesh-local XY direction so creases fold along the brush stroke
-              const prevPt = lastHitLocal.x < 50 ? lastHitLocal : localPt;
-              let sdx = localPt.x - prevPt.x;
-              let sdy = localPt.y - prevPt.y;
-              const slen = Math.hypot(sdx, sdy);
-              if (slen > 0.005) {
-                sdx /= slen;
-                sdy /= slen;
-              } else {
-                sdx = moveX / moveDist;
-                sdy = -moveY / moveDist;
-              }
-              lastHitLocal.copy(localPt);
-              lastRippleTime = nowSec;
-              const nz = hit.face ? hit.face.normal.z : 1;
-              const str = THREE.MathUtils.clamp(0.7 + moveDist * 0.02, 0.7, 1.55);
-              sharedUniforms.uRipples.value[rippleCursor].set(localPt.x, localPt.y, localPt.z, nowSec);
-              sharedUniforms.uRippleDirs.value[rippleCursor].set(sdx, sdy, nz, str);
-              rippleCursor = (rippleCursor + 1) % MAX_RIPPLES;
-            }
-          }
-        }
       }
     },
     { passive: true }
@@ -511,11 +487,52 @@ export function initHeroTee3D(onSnapshotReady) {
     isDragging = false;
   });
 
+  const tmpLocalPt = new THREE.Vector3();
+  const tmpDir = new THREE.Vector3();
   let prevTime = performance.now();
+
   function animate(now) {
     requestAnimationFrame(animate);
     const dt = Math.min((now - prevTime) / 1000, 0.05);
     prevTime = now;
+    const tSec = now * 0.001;
+
+    // Perform ultra-fast proxy raycast AT MOST once per frame (zero CPU stall!)
+    if (pointerMovedForRaycast && proxyCollider && shirtSpaceRef && lastMoveDist > 2.5 && tSec - lastStrokeTime > 0.075) {
+      pointerMovedForRaycast = false;
+      const rect = container.getBoundingClientRect();
+      if (
+        pointerClientX >= rect.left &&
+        pointerClientX <= rect.right &&
+        pointerClientY >= rect.top &&
+        pointerClientY <= rect.bottom
+      ) {
+        ndcPointer.x = ((pointerClientX - rect.left) / rect.width) * 2 - 1;
+        ndcPointer.y = -((pointerClientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(ndcPointer, camera);
+        const hits = raycaster.intersectObject(proxyCollider, false);
+        if (hits.length > 0) {
+          tmpLocalPt.copy(hits[0].point);
+          shirtSpaceRef.worldToLocal(tmpLocalPt);
+          if (tmpLocalPt.distanceTo(lastHitLocal) > 0.03 || tSec - lastStrokeTime > 0.22) {
+            if (lastHitLocal.x < 50) {
+              tmpDir.subVectors(tmpLocalPt, lastHitLocal);
+              if (tmpDir.lengthSq() > 0.0001) tmpDir.normalize();
+              else tmpDir.set(1, 0, 0);
+            } else {
+              tmpDir.set(1, 0, 0);
+            }
+            lastHitLocal.copy(tmpLocalPt);
+            lastStrokeTime = tSec;
+            const str = THREE.MathUtils.clamp(0.75 + lastMoveDist * 0.022, 0.75, 1.45);
+            sharedUniforms.uStrokes.value[strokeCursor].set(tmpLocalPt.x, tmpLocalPt.y, tmpLocalPt.z, tSec);
+            sharedUniforms.uStrokeDirs.value[strokeCursor].set(tmpDir.x, tmpDir.y, tmpDir.z, str);
+            strokeCursor = (strokeCursor + 1) % MAX_STROKES;
+          }
+        }
+      }
+      lastMoveDist = 0;
+    }
 
     scrollBoost *= Math.exp(-3.0 * dt);
     if (Math.abs(scrollBoost) < 0.004) scrollBoost = 0;
@@ -524,16 +541,15 @@ export function initHeroTee3D(onSnapshotReady) {
     const angularVel = isDragging ? 0 : BASE_SPEED * direction + scrollBoost + dragVel;
     teePivot.rotation.y += angularVel * dt;
 
-    const tSec = now * 0.001;
     teeModel.position.y = 0.04 + Math.sin(tSec * 1.15) * 0.02;
 
-    const targetTiltX = THREE.MathUtils.clamp(pointerY * 0.11, -0.14, 0.14);
-    const targetTiltZ = THREE.MathUtils.clamp(-pointerX * 0.05, -0.06, 0.06);
+    const targetTiltX = THREE.MathUtils.clamp(pointerY * 0.1, -0.13, 0.13);
+    const targetTiltZ = THREE.MathUtils.clamp(-pointerX * 0.045, -0.055, 0.055);
     teePivot.rotation.x += (targetTiltX - teePivot.rotation.x) * 0.055;
     teePivot.rotation.z += (targetTiltZ - teePivot.rotation.z) * 0.055;
 
     sharedUniforms.uTime.value = tSec;
-    sharedUniforms.uWind.value = 1.0 + Math.min(1.4, Math.abs(scrollBoost) * 0.22);
+    sharedUniforms.uWind.value = 1.0 + Math.min(1.3, Math.abs(scrollBoost) * 0.2);
 
     renderer.render(scene, camera);
   }

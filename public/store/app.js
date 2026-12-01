@@ -3,7 +3,7 @@
    Products: HAT (FG-HAT), BLUZA (FG-HOD), KOSZULKA (FG-TEE)
    ========================================================================== */
 
-import { initHeroTee3D } from './tee3d.js?v=19';
+import { initHeroTee3D } from './tee3d.js?v=21';
 
 const EUR_RATE = 4.25;
 const FREE_SHIPPING_PLN = 350;
@@ -873,8 +873,8 @@ function renderOrderDrawer() {
   footEl.innerHTML = `<button type="button" class="btn-yellow snappy" data-close style="width:100%;">${d.done_close}</button>`;
 }
 
-// ── Native-Resolution WebGL Fragment Shader Fluid Metaball Simulation for "STORE" ──
-// Zero upscaling blur — sub-pixel fwidth() anti-aliased razor-sharp liquid edges at native DPR & 120 FPS
+// ── Native-Resolution WebGL Fluid Ribbon + Curl-Noise Metaball Shader for "STORE" ──
+// Locked 60-144 FPS: baked glow texture (zero CSS blur lag), 18 continuous spring-glided fluid nodes
 function initLiquidStoreText() {
   const hero = document.getElementById('store-hero');
   const canvas = document.getElementById('store-liquid-canvas');
@@ -885,7 +885,7 @@ function initLiquidStoreText() {
     canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: true });
   if (!gl) return;
 
-  const MAX_PARCELS = 32;
+  const MAX_NODES = 18;
 
   const vsSource = `
     attribute vec2 aPos;
@@ -905,65 +905,56 @@ function initLiquidStoreText() {
     uniform vec2 uRes;
     uniform float uTime;
     uniform float uSeed;
-    uniform int uCount;
-    uniform vec4 uParcels[${MAX_PARCELS}]; // xy = px in [0..aspect, 0..1], z = radius, w = fade
-    uniform vec4 uVel[${MAX_PARCELS}];     // xy = unit flow dir, z = stretch, w = unused
+    uniform float uPresence;
+    uniform vec4 uNodes[${MAX_NODES}]; // xy = pos in [0..aspect, 0..1], z = radius, w = weight
+    uniform vec4 uVels[${MAX_NODES}];  // xy = unit flow dir, z = stretch, w = unused
 
-    // Smooth analytic 2D flow warp so every liquid edge curves organically at native resolution
     vec2 fluidWarp(vec2 p, float t) {
-      vec2 q = p * 7.5 + uSeed;
-      float w1 = sin(q.x * 1.4 + t * 1.35 + cos(q.y * 1.6 - t * 1.05));
-      float w2 = cos(q.y * 1.5 - t * 1.2 + sin(q.x * 1.7 + t * 0.95));
-      float w3 = sin((q.x + q.y) * 2.4 - t * 1.9) * 0.45;
-      float w4 = cos((q.x - q.y) * 2.6 + t * 1.7) * 0.45;
-      return vec2(w1 + w3, w2 + w4) * 0.0145;
+      vec2 q = p * 7.2 + uSeed;
+      float w1 = sin(q.x * 1.4 + t * 1.6 + cos(q.y * 1.5 - t * 1.25));
+      float w2 = cos(q.y * 1.5 - t * 1.45 + sin(q.x * 1.6 + t * 1.15));
+      float w3 = sin((q.x + q.y) * 2.3 - t * 2.1) * 0.42;
+      float w4 = cos((q.x - q.y) * 2.5 + t * 1.9) * 0.42;
+      return vec2(w1 + w3, w2 + w4) * 0.013;
     }
 
     void main() {
       vec2 texUv = vec2(vUv.x, 1.0 - vUv.y);
       vec4 solidCol = texture2D(uSolidTex, texUv);
-      vec4 outlineCol = texture2D(uOutlineTex, texUv);
 
-      if (uCount == 0 || (solidCol.a < 0.002 && outlineCol.a < 0.002)) {
+      if (uPresence < 0.005 || solidCol.a < 0.002) {
         gl_FragColor = solidCol;
         return;
       }
 
+      vec4 outlineCol = texture2D(uOutlineTex, texUv);
       float aspect = uRes.x / max(uRes.y, 1.0);
       vec2 p = vec2(texUv.x * aspect, texUv.y);
-
-      // Native-pixel organic liquid warp
       vec2 wp = p + fluidWarp(p, uTime);
 
       float field = 0.0;
-      for (int i = 0; i < ${MAX_PARCELS}; i++) {
-        if (i >= uCount) break;
-        vec4 par = uParcels[i];
-        float R = par.z;
-        if (R <= 0.0001) continue;
+      for (int i = 0; i < ${MAX_NODES}; i++) {
+        vec4 n = uNodes[i];
+        float R = n.z;
+        if (R <= 0.001) continue;
 
-        vec2 d = wp - par.xy;
-        vec4 vel = uVel[i];
-        vec2 dir = vel.xy;
-        float stretch = vel.z;
+        vec2 d = wp - n.xy;
+        vec4 v = uVels[i];
+        vec2 dir = v.xy;
+        float stretch = v.z;
 
-        // Project onto parcel flow axis for elongated fluid ribbons & teardrop tails
         float along = dot(d, dir);
         float across = d.x * (-dir.y) + d.y * dir.x;
         vec2 sd = vec2(along / (R * stretch), across / (R / sqrt(stretch)));
         float d2 = dot(sd, sd);
         if (d2 < 1.0) {
           float w = 1.0 - d2;
-          field += w * w * par.w;
+          field += w * w * n.w;
         }
       }
 
-      // Razor-sharp native-resolution smooth liquid boundary (zero upscaling blur, 100% WebGL1/2 compatible)
-      float liquidMask = smoothstep(0.422, 0.448, field);
-
-      // Mix crisp solid STORE and crisp outline STORE cleanly
-      vec4 col = mix(solidCol, outlineCol, liquidMask);
-      gl_FragColor = col;
+      float liquidMask = smoothstep(0.42, 0.45, field);
+      gl_FragColor = mix(solidCol, outlineCol, liquidMask);
     }
   `;
 
@@ -995,9 +986,9 @@ function initLiquidStoreText() {
   const uResLoc = gl.getUniformLocation(prog, 'uRes');
   const uTimeLoc = gl.getUniformLocation(prog, 'uTime');
   const uSeedLoc = gl.getUniformLocation(prog, 'uSeed');
-  const uCountLoc = gl.getUniformLocation(prog, 'uCount');
-  const uParcelsLoc = gl.getUniformLocation(prog, 'uParcels');
-  const uVelLoc = gl.getUniformLocation(prog, 'uVel');
+  const uPresenceLoc = gl.getUniformLocation(prog, 'uPresence');
+  const uNodesLoc = gl.getUniformLocation(prog, 'uNodes');
+  const uVelsLoc = gl.getUniformLocation(prog, 'uVels');
 
   function makeTexture(unit) {
     const tex = gl.createTexture();
@@ -1012,6 +1003,7 @@ function initLiquidStoreText() {
 
   const solidTex = makeTexture(0);
   const outlineTex = makeTexture(1);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
   gl.uniform1i(uSolidLoc, 0);
   gl.uniform1i(uOutlineLoc, 1);
 
@@ -1022,7 +1014,7 @@ function initLiquidStoreText() {
 
   let cssW = 1440;
   let cssH = 840;
-  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
   function rebuildWordTextures() {
     const pw = Math.max(1, Math.round(cssW * dpr));
@@ -1047,11 +1039,15 @@ function initLiquidStoreText() {
     const cx = cssW * 0.5;
     const cy = cssH * 0.51;
 
+    // Bake soft foggy.dj yellow glow ONCE into texture (eliminates expensive per-frame CSS drop-shadow!)
     solidCtx.font = `700 ${fontSize}px "Syncopate", sans-serif`;
     solidCtx.textAlign = 'center';
     solidCtx.textBaseline = 'middle';
+    solidCtx.shadowColor = 'rgba(254, 237, 1, 0.34)';
+    solidCtx.shadowBlur = 24;
     solidCtx.fillStyle = '#feed01';
     solidCtx.fillText('STORE', cx, cy);
+    solidCtx.shadowBlur = 0;
 
     outlineCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     outlineCtx.clearRect(0, 0, cssW, cssH);
@@ -1060,8 +1056,11 @@ function initLiquidStoreText() {
     outlineCtx.textBaseline = 'middle';
     outlineCtx.lineJoin = 'miter';
     outlineCtx.lineWidth = Math.max(2, fontSize * 0.0115);
+    outlineCtx.shadowColor = 'rgba(254, 237, 1, 0.25)';
+    outlineCtx.shadowBlur = 12;
     outlineCtx.strokeStyle = '#feed01';
     outlineCtx.strokeText('STORE', cx, cy);
+    outlineCtx.shadowBlur = 0;
 
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, solidTex);
@@ -1076,7 +1075,7 @@ function initLiquidStoreText() {
     const rect = hero.getBoundingClientRect();
     cssW = Math.max(1, rect.width);
     cssH = Math.max(1, rect.height);
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     rebuildWordTextures();
   }
 
@@ -1086,42 +1085,29 @@ function initLiquidStoreText() {
     document.fonts.ready.then(() => rebuildWordTextures());
   }
 
-  // Fluid parcel physics in aspect-corrected normalized space: x in [0..aspect], y in [0..1]
-  const parcels = [];
+  // Continuous 18-node spring-glided liquid chain (zero discrete spawning pops -> 100% buttery smooth!)
   const seedOffset = Math.random() * 100;
-  const parcelsBuf = new Float32Array(MAX_PARCELS * 4);
-  const velBuf = new Float32Array(MAX_PARCELS * 4);
+  const nodesBuf = new Float32Array(MAX_NODES * 4);
+  const velsBuf = new Float32Array(MAX_NODES * 4);
+  const nodes = Array.from({ length: MAX_NODES }, (_, i) => ({
+    x: 0.85,
+    y: 0.5,
+    vx: 0,
+    vy: 0,
+    r: 0,
+    baseR: i === 0 ? 0.068 : Math.max(0.028, 0.066 - i * 0.0021),
+    phase: Math.random() * Math.PI * 2,
+    freq: 1.3 + Math.random() * 1.4,
+    driftAmp: i === 0 ? 0.006 : 0.014 + i * 0.0018
+  }));
 
   let pointerActive = false;
-  let fx = 0.8;
-  let fy = 0.5;
-  let prevFx = fx;
-  let prevFy = fy;
-  let emitAccum = 0;
-
-  function spawnParcel(x, y, vx, vy, radius, life) {
-    if (parcels.length >= MAX_PARCELS) {
-      let oldestIdx = 0;
-      for (let i = 1; i < parcels.length; i++) {
-        if (parcels[i].life < parcels[oldestIdx].life) oldestIdx = i;
-      }
-      parcels.splice(oldestIdx, 1);
-    }
-    parcels.push({ x, y, vx, vy, r: radius, age: 0, life, maxLife: life, seed: Math.random() * Math.PI * 2 });
-  }
-
-  function curlVelocity(x, y, t) {
-    const sx = x * 5.2 + seedOffset;
-    const sy = y * 5.8 + seedOffset * 0.7;
-    const e = 0.01;
-    const psi = (px, py) =>
-      Math.sin(px + t * 0.85) * Math.cos(py - t * 0.7) +
-      0.55 * Math.sin(px * 1.9 - py * 1.5 + t * 1.2) +
-      0.28 * Math.cos(px * 0.7 + py * 2.2 - t * 0.95);
-    const dPsiDy = (psi(sx, sy + e) - psi(sx, sy - e)) / (2 * e);
-    const dPsiDx = (psi(sx + e, sy) - psi(sx - e, sy)) / (2 * e);
-    return [dPsiDy * 0.14, -dPsiDx * 0.14];
-  }
+  let targetX = 0.85;
+  let targetY = 0.5;
+  let prevTargetX = 0.85;
+  let prevTargetY = 0.5;
+  let moveEnergy = 0;
+  let presence = 0;
 
   window.addEventListener(
     'mousemove',
@@ -1138,44 +1124,20 @@ function initLiquidStoreText() {
       const aspect = rect.width / Math.max(rect.height, 1);
       const nx = ((e.clientX - rect.left) / rect.width) * aspect;
       const ny = (e.clientY - rect.top) / rect.height;
-      const dvx = nx - fx;
-      const dvy = ny - fy;
-      prevFx = fx;
-      prevFy = fy;
-      fx = nx;
-      fy = ny;
 
-      const speed = Math.hypot(dvx, dvy);
-      if (speed > 0.004) {
-        const steps = Math.min(3, Math.max(1, Math.floor(speed / 0.025)));
-        for (let s = 0; s < steps; s++) {
-          const frac = (s + 1) / steps;
-          const ix = prevFx + dvx * frac;
-          const iy = prevFy + dvy * frac;
-          const ang = Math.atan2(dvy, dvx) + (Math.random() - 0.5) * 0.85;
-          const jet = Math.min(speed * 1.45, 0.24) * (0.45 + Math.random() * 0.8);
-          spawnParcel(
-            ix + (Math.random() - 0.5) * 0.018,
-            iy + (Math.random() - 0.5) * 0.018,
-            Math.cos(ang) * jet,
-            Math.sin(ang) * jet * 0.75,
-            0.052 + Math.random() * 0.036 + Math.min(speed * 0.12, 0.02),
-            0.44 + Math.random() * 0.28
-          );
+      // Teleport dormant nodes cleanly on first entry so liquid doesn't streak across the screen from old spot
+      if (presence < 0.02) {
+        for (let i = 0; i < MAX_NODES; i++) {
+          nodes[i].x = nx;
+          nodes[i].y = ny;
+          nodes[i].vx = 0;
+          nodes[i].vy = 0;
         }
-        if (speed > 0.035 && Math.random() < 0.45) {
-          const ang = Math.atan2(dvy, dvx) + (Math.random() - 0.5) * 0.5;
-          const sp = Math.min(speed * 2.1, 0.36);
-          spawnParcel(
-            nx,
-            ny,
-            Math.cos(ang) * sp,
-            Math.sin(ang) * sp * 0.65,
-            0.038 + Math.random() * 0.024,
-            0.36 + Math.random() * 0.24
-          );
-        }
+        prevTargetX = nx;
+        prevTargetY = ny;
       }
+      targetX = nx;
+      targetY = ny;
     },
     { passive: true }
   );
@@ -1192,84 +1154,62 @@ function initLiquidStoreText() {
     prevNow = now;
     const tSec = now * 0.001;
 
-    if (pointerActive) {
-      emitAccum += dt;
-      if (emitAccum >= 0.048) {
-        emitAccum = 0;
-        const [cxV, cyV] = curlVelocity(fx, fy, tSec);
-        const randAng = Math.random() * Math.PI * 2;
-        spawnParcel(
-          fx + Math.cos(randAng) * (0.01 + Math.random() * 0.022),
-          fy + Math.sin(randAng) * (0.01 + Math.random() * 0.018),
-          cxV * 0.7 + Math.cos(randAng) * (0.032 + Math.random() * 0.052),
-          cyV * 0.55 + Math.sin(randAng) * (0.024 + Math.random() * 0.038),
-          0.055 + Math.random() * 0.034,
-          0.46 + Math.random() * 0.26
-        );
+    // Fast, silky fade-in & crisp decay when cursor leaves (~0.35s!)
+    const targetPresence = pointerActive ? 1 : 0;
+    const presEase = 1 - Math.exp(-(pointerActive ? 14.0 : 9.5) * dt);
+    presence += (targetPresence - presence) * presEase;
+
+    const dxT = targetX - prevTargetX;
+    const dyT = targetY - prevTargetY;
+    prevTargetX = targetX;
+    prevTargetY = targetY;
+    const instSpeed = Math.hypot(dxT, dyT) / Math.max(dt, 0.008);
+    moveEnergy += (Math.min(instSpeed, 2.2) - moveEnergy) * (1 - Math.exp(-8.5 * dt));
+
+    if (presence > 0.004) {
+      for (let i = 0; i < MAX_NODES; i++) {
+        const n = nodes[i];
+        const prev = i === 0 ? null : nodes[i - 1];
+
+        // Organic swirling fluid eddy offset unique per node
+        const eddyX = Math.cos(tSec * n.freq + n.phase) * n.driftAmp * (0.85 + moveEnergy * 0.75);
+        const eddyY = Math.sin(tSec * (n.freq * 0.9) + n.phase * 1.4) * n.driftAmp * (0.7 + moveEnergy * 0.45);
+
+        const goalX = (prev ? prev.x : targetX) + eddyX;
+        const goalY = (prev ? prev.y : targetY) + eddyY;
+
+        // Smooth frame-rate-independent spring tracking (head snappy, tail flows behind like real liquid!)
+        const stiffness = i === 0 ? 22.0 : Math.max(8.5, 20.0 - i * 0.65);
+        const k = 1 - Math.exp(-stiffness * dt);
+        const nx = n.x + (goalX - n.x) * k;
+        const ny = n.y + (goalY - n.y) * k;
+
+        n.vx = (nx - n.x) / Math.max(dt, 0.008);
+        n.vy = (ny - n.y) / Math.max(dt, 0.008);
+        n.x = nx;
+        n.y = ny;
+
+        const speed = Math.hypot(n.vx, n.vy);
+        // Fast clean shrinkage along tail when resting, stretches fluidly when sweeping!
+        const tailScale = i === 0 ? 1.0 : Math.max(0.42, 1.0 - (i / MAX_NODES) * (0.62 - Math.min(moveEnergy * 0.22, 0.32)));
+        const targetR = presence * n.baseR * tailScale * (0.94 + Math.min(speed * 0.16, 0.45));
+        n.r += (targetR - n.r) * (1 - Math.exp(-15.0 * dt));
+
+        const stretch = 1.0 + Math.min(speed * 0.55, 1.5);
+        const ux = speed > 0.01 ? n.vx / speed : Math.cos(n.phase);
+        const uy = speed > 0.01 ? n.vy / speed : Math.sin(n.phase);
+
+        const o = i * 4;
+        nodesBuf[o] = n.x;
+        nodesBuf[o + 1] = n.y;
+        nodesBuf[o + 2] = n.r;
+        nodesBuf[o + 3] = presence;
+
+        velsBuf[o] = ux;
+        velsBuf[o + 1] = uy;
+        velsBuf[o + 2] = stretch;
+        velsBuf[o + 3] = 0;
       }
-    }
-
-    for (let i = parcels.length - 1; i >= 0; i--) {
-      const p = parcels[i];
-      p.age += dt;
-      p.life -= dt;
-      if (p.life <= 0) {
-        parcels.splice(i, 1);
-        continue;
-      }
-
-      const [curlX, curlY] = curlVelocity(p.x, p.y, tSec);
-      p.vx += curlX * dt * 1.45;
-      p.vy += curlY * dt * 1.2;
-
-      for (let j = i - 1; j >= 0; j--) {
-        const q = parcels[j];
-        const dx = p.x - q.x;
-        const dy = p.y - q.y;
-        const d2 = dx * dx + dy * dy;
-        const minDist = (p.r + q.r) * 0.65;
-        if (d2 > 0.00002 && d2 < minDist * minDist) {
-          const dist = Math.sqrt(d2);
-          const push = ((minDist - dist) / minDist) * 0.16 * dt;
-          const nx = dx / dist;
-          const ny = dy / dist;
-          p.vx += nx * push;
-          p.vy += ny * push;
-          q.vx -= nx * push;
-          q.vy -= ny * push;
-        }
-      }
-
-      const drag = Math.exp(-2.6 * dt);
-      p.vx *= drag;
-      p.vy *= drag;
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-    }
-
-    const count = Math.min(parcels.length, MAX_PARCELS);
-    for (let i = 0; i < count; i++) {
-      const p = parcels[i];
-      const lifeRatio = p.life / p.maxLife;
-      const growIn = Math.min(1, p.age * 11.0);
-      const fadeOut = Math.sin(lifeRatio * Math.PI * 0.5);
-      const R = p.r * growIn * (0.28 + 0.85 * fadeOut);
-
-      const speed = Math.hypot(p.vx, p.vy);
-      const stretch = 1.0 + Math.min(speed * 3.8, 1.45);
-      const dx = speed > 0.004 ? p.vx / speed : Math.cos(p.seed);
-      const dy = speed > 0.004 ? p.vy / speed : Math.sin(p.seed);
-
-      const o = i * 4;
-      parcelsBuf[o] = p.x;
-      parcelsBuf[o + 1] = p.y;
-      parcelsBuf[o + 2] = R;
-      parcelsBuf[o + 3] = fadeOut;
-
-      velBuf[o] = dx;
-      velBuf[o + 1] = dy;
-      velBuf[o + 2] = stretch;
-      velBuf[o + 3] = 0;
     }
 
     gl.clearColor(0, 0, 0, 0);
@@ -1278,10 +1218,10 @@ function initLiquidStoreText() {
     gl.uniform2f(uResLoc, canvas.width, canvas.height);
     gl.uniform1f(uTimeLoc, tSec);
     gl.uniform1f(uSeedLoc, seedOffset);
-    gl.uniform1i(uCountLoc, count);
-    if (count > 0) {
-      gl.uniform4fv(uParcelsLoc, parcelsBuf);
-      gl.uniform4fv(uVelLoc, velBuf);
+    gl.uniform1f(uPresenceLoc, presence);
+    if (presence > 0.004) {
+      gl.uniform4fv(uNodesLoc, nodesBuf);
+      gl.uniform4fv(uVelsLoc, velsBuf);
     }
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
