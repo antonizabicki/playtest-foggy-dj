@@ -1141,15 +1141,15 @@ function initLiquidStoreText() {
     prevNow = now;
     const tSec = now * 0.001;
 
-    // Silky fade-in & slightly smoother, gentler decay on leave
-    const presEase = 1 - Math.exp(-(pointerActive ? 12.0 : 6.2) * dt);
+    // Smooth fade-in & noticeably longer, viscous decay on leave
+    const presEase = 1 - Math.exp(-(pointerActive ? 9.5 : 3.2) * dt);
     presence += ((pointerActive ? 1 : 0) - presence) * presEase;
 
-    // Velvety focal inertia + gentle elastic lag lobes (subtle fluid delay without a long snake trail)
-    curX += (targetX - curX) * (1 - Math.exp(-10.5 * dt));
-    curY += (targetY - curY) * (1 - Math.exp(-10.5 * dt));
-    lagX += (curX - lagX) * (1 - Math.exp(-6.0 * dt));
-    lagY += (curY - lagY) * (1 - Math.exp(-6.0 * dt));
+    // Heavier buttery fluid delay + creamy elastic lag lobes
+    curX += (targetX - curX) * (1 - Math.exp(-6.2 * dt));
+    curY += (targetY - curY) * (1 - Math.exp(-6.2 * dt));
+    lagX += (curX - lagX) * (1 - Math.exp(-3.4 * dt));
+    lagY += (curY - lagY) * (1 - Math.exp(-3.4 * dt));
 
     if (presence > 0.004) {
       for (let i = 0; i < MAX_LOBES; i++) {
