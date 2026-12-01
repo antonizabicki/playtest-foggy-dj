@@ -155,7 +155,7 @@ const I18N = {
     size_guide_btn: 'TABELA ROZMIARÓW',
     card_buy_now: 'KUP TERAZ',
     btn_add_cart: 'DODAJ DO KOSZYKA',
-    btn_buy_now: 'KUP TERAZ [→]',
+    btn_buy_now: 'KUP TERAZ',
     close_cursor: '[ ZAMKNIJ ]',
     remove_cursor: '[ USUŃ ]',
     pol_privacy: 'POLITYKA PRYWATNOŚCI',
@@ -165,8 +165,8 @@ const I18N = {
     order_sub_cart: 'Sprawdź wybrane produkty przed przejściem dalej',
     order_sub_checkout: 'Wypełnij dane dostawy i wybierz płatność',
     order_sub_done: 'Dziękujemy za złożenie zamówienia',
-    step_1: '01 // KOSZYK',
-    step_2: '02 // DANE I PŁATNOŚĆ',
+    step_1: 'KOSZYK',
+    step_2: 'DOSTAWA I PŁATNOŚĆ',
     ship_unlocked: 'Odblokowano <strong>darmową dostawę</strong>.',
     ship_remaining: (amt) => `Dodaj produkty za <strong>${amt}</strong> do darmowej dostawy.`,
     cart_empty_title: 'Koszyk jest pusty.',
@@ -180,34 +180,34 @@ const I18N = {
     sum_products: 'Produkty',
     sum_discount: 'Rabat',
     sum_shipping: 'Dostawa',
-    sum_free: '0 PLN (Gratis)',
-    sum_free_eur: '0 EUR (Free)',
+    sum_free: 'Gratis',
+    sum_free_eur: 'Free',
     sum_total: 'Do zapłaty',
-    btn_go_checkout: 'PRZEJDŹ DO ZAMÓWIENIA [→]',
+    btn_go_checkout: 'PRZEJDŹ DO ZAMÓWIENIA',
     btn_back_cart: '← Wróć do koszyka',
-    grp_customer: '1. DANE ODBIORCY',
+    grp_customer: 'DANE ODBIORCY',
     lbl_name: 'Imię i nazwisko',
     ph_name: 'Jan Kowalski',
     lbl_email: 'Adres e-mail',
     ph_email: 'jan.kowalski@email.com',
     lbl_phone: 'Numer telefonu',
     ph_phone: '+48 500 000 000',
-    grp_delivery: '2. SPOSÓB DOSTAWY',
+    grp_delivery: 'SPOSÓB DOSTAWY',
     deliveries: [
-      { id: 'inpost', title: 'InPost Paczkomat 24/7 (Furgonetka)', sub: 'Dostawa w 24h do wybranego automatu', costPln: 15 },
-      { id: 'dpd', title: 'Kurier DPD Door-to-Door (Furgonetka)', sub: 'Dostawa pod wskazany adres (PL / UE)', costPln: 19 }
+      { id: 'inpost', title: 'InPost Paczkomat 24/7', sub: 'Dostawa w 24h do wybranego automatu', costPln: 15 },
+      { id: 'dpd', title: 'Kurier DPD', sub: 'Dostawa pod wskazany adres (PL / UE)', costPln: 19 }
     ],
     lbl_locker: 'Kod Paczkomatu',
     ph_locker: 'np. WAW224M',
     lbl_address: 'Ulica, numer, kod pocztowy i miasto',
     ph_address: 'ul. Mokotowska 12/4, 00-561 Warszawa',
-    grp_payment: '3. PŁATNOŚĆ (PRZELEWY24)',
+    grp_payment: 'PŁATNOŚĆ · PRZELEWY24',
     payments: [
-      { id: 'blik', title: 'BLIK — Przelewy24', sub: 'Natychmiastowe potwierdzenie kodem 6-cyfrowym' },
-      { id: 'card', title: 'Apple Pay / Karta — Przelewy24', sub: 'Visa, Mastercard, Apple Pay, Google Pay' },
-      { id: 'p24', title: 'Szybki przelew — Przelewy24', sub: 'Przekierowanie do bezpiecznej bramki Przelewy24' }
+      { id: 'blik', title: 'BLIK', sub: 'Natychmiastowe potwierdzenie kodem 6-cyfrowym' },
+      { id: 'card', title: 'Apple Pay / Karta', sub: 'Visa, Mastercard, Apple Pay, Google Pay' },
+      { id: 'p24', title: 'Szybki przelew', sub: 'Bezpieczny przelew online z Twojego banku' }
     ],
-    btn_place_order: (tot) => `ZŁÓŻ ZAMÓWIENIE — ${tot}`,
+    btn_place_order: (tot) => `ZAPŁAĆ — ${tot}`,
     done_kicker: 'POTWIERDZENIE ZAMÓWIENIA',
     done_thanks: 'Zamówienie zostało przyjęte. Potwierdzenie oraz numer śledzenia wyślemy na Twój adres e-mail.',
     done_recipient: 'Odbiorca',
@@ -215,7 +215,7 @@ const I18N = {
     done_payment: 'Płatność',
     done_total: 'Kwota',
     done_close: 'WRÓĆ DO SKLEPU',
-    toast_added: (name, size) => `DODANO // ${name} (${size})`,
+    toast_added: (name, size) => `DODANO · ${name} (${size})`,
     info: {
       sizing: {
         title: 'TABELA ROZMIARÓW (CM)',
@@ -288,7 +288,7 @@ const I18N = {
     size_guide_btn: 'SIZE GUIDE',
     card_buy_now: 'BUY NOW',
     btn_add_cart: 'ADD TO BAG',
-    btn_buy_now: 'BUY NOW [→]',
+    btn_buy_now: 'BUY NOW',
     close_cursor: '[ CLOSE ]',
     remove_cursor: '[ REMOVE ]',
     pol_privacy: 'PRIVACY POLICY',
@@ -298,8 +298,8 @@ const I18N = {
     order_sub_cart: 'Review your selected pieces before checkout',
     order_sub_checkout: 'Enter delivery details and select payment',
     order_sub_done: 'Thank you for your order',
-    step_1: '01 // BAG',
-    step_2: '02 // DELIVERY & PAY',
+    step_1: 'BAG',
+    step_2: 'DELIVERY & PAY',
     ship_unlocked: '<strong>Free shipping</strong> unlocked.',
     ship_remaining: (amt) => `Add <strong>${amt}</strong> more to unlock free shipping.`,
     cart_empty_title: 'Your bag is empty.',
@@ -313,34 +313,34 @@ const I18N = {
     sum_products: 'Subtotal',
     sum_discount: 'Discount',
     sum_shipping: 'Shipping',
-    sum_free: '0 PLN (Free)',
-    sum_free_eur: '0 EUR (Free)',
+    sum_free: 'Free',
+    sum_free_eur: 'Free',
     sum_total: 'Total',
-    btn_go_checkout: 'CONTINUE TO CHECKOUT [→]',
+    btn_go_checkout: 'CONTINUE TO CHECKOUT',
     btn_back_cart: '← Back to bag',
-    grp_customer: '1. RECIPIENT DETAILS',
+    grp_customer: 'RECIPIENT DETAILS',
     lbl_name: 'Full name',
     ph_name: 'John Smith',
     lbl_email: 'Email address',
     ph_email: 'john@email.com',
     lbl_phone: 'Phone number',
     ph_phone: '+48 500 000 000',
-    grp_delivery: '2. DELIVERY METHOD',
+    grp_delivery: 'DELIVERY METHOD',
     deliveries: [
-      { id: 'inpost', title: 'InPost Locker 24/7 (Furgonetka)', sub: '24h delivery to your chosen parcel locker', costPln: 15 },
-      { id: 'dpd', title: 'DPD Courier Door-to-Door (Furgonetka)', sub: 'Tracked delivery across Poland & EU', costPln: 19 }
+      { id: 'inpost', title: 'InPost Locker 24/7', sub: '24h delivery to your chosen parcel locker', costPln: 15 },
+      { id: 'dpd', title: 'DPD Courier', sub: 'Tracked delivery across Poland & EU', costPln: 19 }
     ],
     lbl_locker: 'Parcel Locker Code',
     ph_locker: 'e.g. WAW224M',
     lbl_address: 'Street, postal code & city',
     ph_address: 'Mokotowska 12/4, 00-561 Warsaw',
-    grp_payment: '3. PAYMENT (PRZELEWY24)',
+    grp_payment: 'PAYMENT · PRZELEWY24',
     payments: [
-      { id: 'blik', title: 'BLIK — Przelewy24', sub: 'Instant 6-digit mobile code confirmation' },
-      { id: 'card', title: 'Apple Pay / Card — Przelewy24', sub: 'Visa, Mastercard, Apple Pay, Google Pay' },
-      { id: 'p24', title: 'Instant Transfer — Przelewy24', sub: 'Redirect to secure Przelewy24 checkout' }
+      { id: 'blik', title: 'BLIK', sub: 'Instant 6-digit mobile code confirmation' },
+      { id: 'card', title: 'Apple Pay / Card', sub: 'Visa, Mastercard, Apple Pay, Google Pay' },
+      { id: 'p24', title: 'Instant Transfer', sub: 'Secure online bank transfer' }
     ],
-    btn_place_order: (tot) => `PLACE ORDER — ${tot}`,
+    btn_place_order: (tot) => `PAY — ${tot}`,
     done_kicker: 'ORDER CONFIRMATION',
     done_thanks: 'Your order has been received. Confirmation and tracking details will be sent to your email.',
     done_recipient: 'Recipient',
@@ -348,7 +348,7 @@ const I18N = {
     done_payment: 'Payment',
     done_total: 'Total',
     done_close: 'RETURN TO STORE',
-    toast_added: (name, size) => `ADDED // ${name} (${size})`,
+    toast_added: (name, size) => `ADDED · ${name} (${size})`,
     info: {
       sizing: {
         title: 'SIZE GUIDE (CM)',
@@ -470,15 +470,18 @@ function showToast(msg) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
 }
 
-function renderProductVisual(prod) {
+function renderProductVisual(prod, slideIdx = 0) {
   const lp = pLocale(prod);
+  const view = lp.views[slideIdx] || lp.views[0];
   if (prod.image) {
-    return `<img class="product-render-img" src="${prod.image}" alt="${lp.cardName}">`;
+    const zoomClass = slideIdx === 2 ? ' is-detail' : slideIdx === 1 ? ' is-alt' : '';
+    return `<img class="product-render-img${zoomClass}" src="${prod.image}" alt="${lp.cardName} — ${view.label}" draggable="false">`;
   }
   return `
-    <div class="studio-placeholder">
+    <div class="studio-placeholder${slideIdx === 2 ? ' is-detail' : ''}">
       ${FOGGY_ICON_SVG}
       <div class="studio-placeholder-title">${lp.shortName}</div>
+      ${slideIdx > 0 ? `<div class="studio-placeholder-sub">${view.label}</div>` : ''}
     </div>
   `;
 }
@@ -500,11 +503,7 @@ function renderProductsGrid() {
         aria-label="${lp.cardName} — ${fmt(prod.pricePln)}"
       >
         <div class="product-frame">
-          <div class="frame-corner tl"></div>
-          <div class="frame-corner tr"></div>
-          <div class="frame-corner bl"></div>
-          <div class="frame-corner br"></div>
-          <div class="frame-visual">${renderProductVisual(prod)}</div>
+          <div class="frame-visual">${renderProductVisual(prod, 0)}</div>
         </div>
 
         <div class="product-body">
@@ -519,7 +518,76 @@ function renderProductsGrid() {
   }).join('');
 }
 
-// ── Product Details Modal ─────────────────────────────────────────────────
+// ── Product Details Modal + Smooth L/R Sliding Carousel ────────────────────
+function setModalScrollLock(locked) {
+  document.documentElement.classList.toggle('modal-open', locked);
+  document.body.classList.toggle('modal-open', locked);
+}
+
+function goToModalSlide(nextIdx, animate = true) {
+  if (!state.activeProductId) return;
+  const prod = findProductById(state.activeProductId);
+  const lp = pLocale(prod);
+  const total = lp.views.length;
+  state.modalViewIdx = ((nextIdx % total) + total) % total;
+
+  const track = document.getElementById('pm-slider-track');
+  if (track) {
+    track.style.transition = animate ? 'transform 0.42s cubic-bezier(0.22, 1, 0.36, 1)' : 'none';
+    track.style.transform = `translate3d(-${state.modalViewIdx * 100}%, 0, 0)`;
+  }
+
+  document.querySelectorAll('.pm-dot-btn').forEach((btn, i) => {
+    btn.classList.toggle('active', i === state.modalViewIdx);
+    btn.setAttribute('aria-current', i === state.modalViewIdx ? 'true' : 'false');
+  });
+
+  const view = lp.views[state.modalViewIdx] || lp.views[0];
+  const capLabel = document.getElementById('pm-cap-label');
+  const capCount = document.getElementById('pm-cap-count');
+  if (capLabel) capLabel.textContent = view.label;
+  if (capCount) capCount.textContent = `${state.modalViewIdx + 1} / ${total}`;
+}
+
+function bindModalCarouselDrag() {
+  const viewport = document.getElementById('pm-slider-viewport');
+  const track = document.getElementById('pm-slider-track');
+  if (!viewport || !track) return;
+
+  let dragging = false;
+  let startX = 0;
+  let deltaX = 0;
+
+  viewport.addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;
+    dragging = true;
+    startX = e.clientX;
+    deltaX = 0;
+    track.style.transition = 'none';
+    viewport.setPointerCapture(e.pointerId);
+  });
+
+  viewport.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    deltaX = e.clientX - startX;
+    const width = Math.max(viewport.clientWidth, 1);
+    const pct = (deltaX / width) * 100;
+    track.style.transform = `translate3d(${-state.modalViewIdx * 100 + pct}%, 0, 0)`;
+  });
+
+  const finishDrag = e => {
+    if (!dragging) return;
+    dragging = false;
+    try { viewport.releasePointerCapture(e.pointerId); } catch {}
+    if (deltaX < -42) goToModalSlide(state.modalViewIdx + 1, true);
+    else if (deltaX > 42) goToModalSlide(state.modalViewIdx - 1, true);
+    else goToModalSlide(state.modalViewIdx, true);
+  };
+
+  viewport.addEventListener('pointerup', finishDrag);
+  viewport.addEventListener('pointercancel', finishDrag);
+}
+
 function openProductModal(productId) {
   const prod = findProductById(productId);
   state.activeProductId = prod.id;
@@ -529,7 +597,7 @@ function openProductModal(productId) {
   renderProductModal();
   closeOverlays(false);
   backdrop.classList.add('open');
-  document.body.classList.add('modal-open');
+  setModalScrollLock(true);
   document.getElementById('product-modal').classList.add('open');
 }
 
@@ -543,39 +611,55 @@ function renderProductModal() {
 
   document.getElementById('pm-content').innerHTML = `
     <div class="pm-gallery">
-      <div class="pm-stage" data-cursor-mode="cursor-scan" data-cursor-text="[ ${prod.sku} // ${view.code} ]">
-        <div class="corner tl"></div><div class="corner tr"></div>
-        <div class="corner bl"></div><div class="corner br"></div>
-        <div class="pm-stage-visual">${renderProductVisual(prod)}</div>
-        <div class="pm-stage-caption">
-          <span><strong>${view.code}</strong> / 0${lp.views.length}</span>
-          <span>${view.note}</span>
+      <div class="pm-slider-viewport" id="pm-slider-viewport">
+        <div class="pm-slider-track" id="pm-slider-track" style="transform: translate3d(-${state.modalViewIdx * 100}%, 0, 0);">
+          ${lp.views.map((v, idx) => `
+            <div class="pm-slide" data-slide-idx="${idx}">
+              <div class="pm-slide-visual">${renderProductVisual(prod, idx)}</div>
+            </div>
+          `).join('')}
         </div>
-      </div>
-      <div class="pm-thumbs">
-        ${lp.views.map((v, idx) => `
-          <button type="button" class="pm-thumb-btn snappy${idx === state.modalViewIdx ? ' active' : ''}" data-pm-view="${idx}">
-            ${v.code} // ${v.label}
-          </button>
-        `).join('')}
+
+        <button type="button" class="pm-nav-arrow prev snappy" id="pm-prev" aria-label="Poprzednie zdjęcie">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <button type="button" class="pm-nav-arrow next snappy" id="pm-next" aria-label="Następne zdjęcie">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+        </button>
+
+        <div class="pm-slider-footer">
+          <div class="pm-slider-meta">
+            <span id="pm-cap-label">${view.label}</span>
+            <span id="pm-cap-count">${state.modalViewIdx + 1} / ${lp.views.length}</span>
+          </div>
+          <div class="pm-dots" role="tablist" aria-label="Zdjęcia produktu">
+            ${lp.views.map((v, idx) => `
+              <button type="button" class="pm-dot-btn${idx === state.modalViewIdx ? ' active' : ''}" data-pm-view="${idx}" aria-label="${v.label}" aria-current="${idx === state.modalViewIdx ? 'true' : 'false'}"></button>
+            `).join('')}
+          </div>
+        </div>
       </div>
     </div>
 
     <div class="pm-info">
       <div class="pm-meta-top">
-        <span>${prod.index} // ${prod.sku}</span>
         <span class="pm-stock"><span class="status-dot"></span>${d.in_stock}</span>
+        <span class="pm-sku-tag">${prod.sku}</span>
       </div>
-      <div>
+
+      <div class="pm-header-block">
         <h2 class="pm-title" id="pm-title">${lp.cardName}</h2>
         <div class="pm-price-row">
           <span class="pm-price">${fmt(prod.pricePln)}</span>
           <span class="pm-vat">${d.tax_note}</span>
         </div>
       </div>
+
       <p class="pm-desc">${lp.desc}</p>
+
       <ul class="pm-specs">${lp.specs.map(s => `<li>${s}</li>`).join('')}</ul>
-      <div>
+
+      <div class="pm-size-block">
         <div class="field-head">
           <span>${d.size_label}: <strong>${state.modalSize}</strong></span>
           <button type="button" class="link-underline snappy" data-open-info="sizing">${d.size_guide_btn}</button>
@@ -584,6 +668,7 @@ function renderProductModal() {
           ${prod.sizes.map(sz => `<button type="button" class="size-btn snappy${sz === state.modalSize ? ' active' : ''}" data-pm-size="${sz}">${sz}</button>`).join('')}
         </div>
       </div>
+
       <div class="pm-actions">
         <div class="purchase-row">
           <div class="qty-stepper" aria-label="Ilość">
@@ -593,10 +678,12 @@ function renderProductModal() {
           </div>
           <button type="button" class="btn-yellow snappy" id="pm-add-btn">${d.btn_add_cart}</button>
         </div>
-        <button type="button" class="btn-ghost snappy" id="pm-buy-btn" style="width:100%;">${d.btn_buy_now}</button>
+        <button type="button" class="btn-secondary snappy" id="pm-buy-btn">${d.btn_buy_now}</button>
       </div>
     </div>
   `;
+
+  bindModalCarouselDrag();
 }
 
 // ── Cart & Order Drawer ───────────────────────────────────────────────────
@@ -647,7 +734,7 @@ function renderOrderDrawer() {
   const bodyEl = document.getElementById('order-body');
   const footEl = document.getElementById('order-foot');
 
-  document.getElementById('tab-step-cart').textContent = `${d.step_1} [${m.count}]`;
+  document.getElementById('tab-step-cart').textContent = `${d.step_1} (${m.count})`;
   document.getElementById('tab-step-checkout').textContent = d.step_2;
   document.getElementById('tab-step-cart').classList.toggle('active', state.orderStep === 'cart');
   document.getElementById('tab-step-checkout').classList.toggle('active', state.orderStep === 'checkout');
@@ -1195,14 +1282,14 @@ function closeOverlays(hideBackdrop = true) {
   document.getElementById('product-modal').classList.remove('open');
   document.getElementById('order-drawer').classList.remove('open');
   document.getElementById('info-modal').classList.remove('open');
-  if (hideBackdrop) { backdrop.classList.remove('open'); document.body.classList.remove('modal-open'); }
+  if (hideBackdrop) { backdrop.classList.remove('open'); setModalScrollLock(false); }
 }
 function openOrderDrawer(step = 'cart') {
   closeOverlays(false);
   state.orderStep = step;
   renderOrderDrawer();
   backdrop.classList.add('open');
-  document.body.classList.add('modal-open');
+  setModalScrollLock(true);
   document.getElementById('order-drawer').classList.add('open');
 }
 function openInfo(key) {
@@ -1212,7 +1299,7 @@ function openInfo(key) {
   document.getElementById('info-modal-title').textContent = info.title;
   document.getElementById('info-modal-body').innerHTML = info.html;
   backdrop.classList.add('open');
-  document.body.classList.add('modal-open');
+  setModalScrollLock(true);
   document.getElementById('info-modal').classList.add('open');
 }
 
@@ -1434,15 +1521,27 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   document.getElementById('pm-content').addEventListener('click', e => {
+    if (e.target.closest('#pm-prev')) { goToModalSlide(state.modalViewIdx - 1, true); return; }
+    if (e.target.closest('#pm-next')) { goToModalSlide(state.modalViewIdx + 1, true); return; }
     const viewBtn = e.target.closest('[data-pm-view]');
-    if (viewBtn) { state.modalViewIdx = Number(viewBtn.dataset.pmView); renderProductModal(); return; }
+    if (viewBtn) { goToModalSlide(Number(viewBtn.dataset.pmView), true); return; }
     const sizeBtn = e.target.closest('[data-pm-size]');
-    if (sizeBtn) { state.modalSize = sizeBtn.dataset.pmSize; renderProductModal(); return; }
+    if (sizeBtn) {
+      state.modalSize = sizeBtn.dataset.pmSize;
+      document.querySelectorAll('[data-pm-size]').forEach(b => b.classList.toggle('active', b.dataset.pmSize === state.modalSize));
+      const szStrong = document.querySelector('#pm-content .field-head strong');
+      if (szStrong) szStrong.textContent = state.modalSize;
+      return;
+    }
     if (e.target.closest('#pm-qty-minus')) { state.modalQty = Math.max(1, state.modalQty - 1); document.getElementById('pm-qty-val').textContent = state.modalQty; return; }
     if (e.target.closest('#pm-qty-plus')) { state.modalQty = Math.min(10, state.modalQty + 1); document.getElementById('pm-qty-val').textContent = state.modalQty; return; }
     if (e.target.closest('#pm-add-btn')) { const prod = findProductById(state.activeProductId); addItem(prod.sku, state.modalSize, state.modalQty, 'cart'); return; }
     if (e.target.closest('#pm-buy-btn')) { const prod = findProductById(state.activeProductId); addItem(prod.sku, state.modalSize, state.modalQty, 'checkout'); }
   });
+
+  // Prevent background main-page scrolling whenever any modal/checkout drawer is open
+  backdrop.addEventListener('wheel', e => e.preventDefault(), { passive: false });
+  backdrop.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
 
   document.getElementById('open-order-btn').addEventListener('click', () => openOrderDrawer('cart'));
 
@@ -1479,10 +1578,8 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { closeOverlays(true); return; }
     if (document.getElementById('product-modal').classList.contains('open') && state.activeProductId) {
-      const prod = findProductById(state.activeProductId);
-      const total = pLocale(prod).views.length;
-      if (e.key === 'ArrowRight') { state.modalViewIdx = (state.modalViewIdx + 1) % total; renderProductModal(); }
-      else if (e.key === 'ArrowLeft') { state.modalViewIdx = (state.modalViewIdx + total - 1) % total; renderProductModal(); }
+      if (e.key === 'ArrowRight') { e.preventDefault(); goToModalSlide(state.modalViewIdx + 1, true); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); goToModalSlide(state.modalViewIdx - 1, true); }
     }
   });
 });
