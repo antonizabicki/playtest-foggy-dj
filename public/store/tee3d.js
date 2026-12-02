@@ -257,12 +257,29 @@ export function initHeroTee3D(onSnapshotReady) {
   teePivot.add(teeModel);
   scene.add(teePivot);
 
+  const TAN_HALF_FOV = Math.tan(THREE.MathUtils.degToRad(28 * 0.5));
+  let baseTeeY = 0.04;
+
   function resize() {
     const rect = container.getBoundingClientRect();
     const w = Math.max(1, rect.width);
     const h = Math.max(1, rect.height);
-    camera.aspect = w / h;
-    camera.position.z = w < 640 ? 3.35 : w < 1024 ? 2.95 : 2.72;
+    const aspect = w / h;
+    camera.aspect = aspect;
+
+    if (w <= 768) {
+      // Keep the rotating tee compact (~48% sleeve span) so solid STORE & loop remain clearly visible
+      const targetVisW = 2.08;
+      const zForWidth = targetVisW / (2 * TAN_HALF_FOV * Math.max(aspect, 0.35));
+      camera.position.z = THREE.MathUtils.clamp(zForWidth, 4.4, 8.8);
+      const visH = 2 * camera.position.z * TAN_HALF_FOV;
+      // Match mobile STORE vertical center (46% from top = +4% above geometric middle)
+      baseTeeY = 0.04 * visH;
+    } else {
+      camera.position.z = w < 1024 ? 2.95 : 2.72;
+      baseTeeY = 0.04;
+    }
+
     camera.updateProjectionMatrix();
     renderer.setSize(w, h, false);
   }
@@ -534,7 +551,7 @@ export function initHeroTee3D(onSnapshotReady) {
     const angularVel = isDragging ? 0 : BASE_SPEED * direction + scrollBoost + dragVel;
     teePivot.rotation.y += angularVel * dt;
 
-    teeModel.position.y = 0.04 + Math.sin(tSec * 1.15) * 0.02;
+    teeModel.position.y = baseTeeY + Math.sin(tSec * 1.15) * 0.02;
 
     const targetTiltX = THREE.MathUtils.clamp(pointerY * 0.1, -0.13, 0.13);
     const targetTiltZ = THREE.MathUtils.clamp(-pointerX * 0.045, -0.055, 0.055);

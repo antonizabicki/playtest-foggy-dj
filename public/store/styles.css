@@ -298,6 +298,7 @@ input { font-family: var(--font-ui); }
 .hud-left { display: flex; align-items: center; justify-self: start; }
 .brand-wordmark { display: inline-flex; align-items: center; padding: 6px 4px; }
 .brand-wordmark svg { height: 22px; width: auto; fill: var(--yellow); display: block; filter: drop-shadow(0 0 8px rgba(254, 237, 1, 0.25)); }
+.brand-wordmark .brand-emblem-mobile { display: none; }
 
 .hud-center-emblem { justify-self: center; display: inline-flex; align-items: center; gap: 10px; padding: 6px 12px; }
 .hud-center-emblem svg { height: 24px; width: auto; fill: var(--yellow); display: block; }
@@ -1097,17 +1098,25 @@ button:disabled { opacity: 0.42; pointer-events: none; }
   .pm-slide { padding: 28px 44px 66px; }
 }
 @media (max-width: 768px) {
-  .hud-nav { display: flex; justify-content: space-between; padding: env(safe-area-inset-top, 0px) 14px 0 14px; }
-  .brand-wordmark svg { height: 17px; }
-  .hud-center-emblem { padding: 4px; }
-  .hud-center-emblem svg { height: 19px; }
-  .hud-store-tag { display: none; }
+  .hud-nav { display: flex; justify-content: space-between; padding: env(safe-area-inset-top, 0px) 16px 0 16px; }
+  .brand-wordmark .brand-wordmark-svg { display: none; }
+  .brand-wordmark .brand-emblem-mobile { display: block; height: 22px; width: auto; }
+  .hud-center-emblem { display: none; }
   .hud-right { gap: 10px; }
   .currency-switch { display: none; }
   .inline-switch { font-size: 0.7rem; }
   .hud-cart-btn { width: 112px; height: 34px; padding: 0 8px; font-size: 0.68rem; letter-spacing: 1px; }
 
-  .store-hero { min-height: 500px; height: calc(100svh - 60px); }
+  .store-hero {
+    min-height: calc(100vh - 60px - env(safe-area-inset-top, 0px));
+    min-height: calc(100lvh - 60px - env(safe-area-inset-top, 0px));
+    height: calc(100lvh - 60px - env(safe-area-inset-top, 0px));
+    max-height: none;
+  }
+  .hero-scroll-cue {
+    bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+    bottom: max(calc(92px + env(safe-area-inset-bottom, 0px)), calc(100lvh - 100svh + 44px));
+  }
   .store-stage { padding: 52px 16px 68px; }
   .products-grid { grid-template-columns: 1fr; max-width: 420px; margin: 0 auto; gap: 28px; }
   .store-footer { padding: 72px 20px 52px; }

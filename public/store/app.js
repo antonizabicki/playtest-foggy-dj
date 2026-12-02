@@ -3,7 +3,7 @@
    Products: HAT (FG-HAT), BLUZA (FG-HOD), KOSZULKA (FG-TEE)
    ========================================================================== */
 
-import { initHeroTee3D } from './tee3d.js?v=23';
+import { initHeroTee3D } from './tee3d.js?v=24';
 
 let EUR_RATE = 4.25;
 let FREE_SHIPPING_PLN = 350;
@@ -1139,6 +1139,103 @@ function initLiquidStoreText() {
     }
   `;
 
+  const fsBlurSource = `
+    precision highp float;
+    varying vec2 vUv;
+    uniform sampler2D uSrcTex;
+    uniform vec2 uTexelStep;
+    uniform float uWrapY;
+
+    vec4 sampleTile(vec2 uv) {
+      if (uWrapY > 0.5) {
+        uv.y = fract(uv.y);
+      } else if (uv.x < 0.0 || uv.x > 1.0) {
+        return vec4(0.0);
+      }
+      return texture2D(uSrcTex, clamp(uv, vec2(0.0), vec2(1.0)));
+    }
+
+    void main() {
+      vec4 sum = sampleTile(vUv) * 0.155284;
+      sum += (sampleTile(vUv + uTexelStep * 1.0) + sampleTile(vUv - uTexelStep * 1.0)) * 0.144213;
+      sum += (sampleTile(vUv + uTexelStep * 2.0) + sampleTile(vUv - uTexelStep * 2.0)) * 0.115516;
+      sum += (sampleTile(vUv + uTexelStep * 3.0) + sampleTile(vUv - uTexelStep * 3.0)) * 0.079801;
+      sum += (sampleTile(vUv + uTexelStep * 4.0) + sampleTile(vUv - uTexelStep * 4.0)) * 0.047548;
+      sum += (sampleTile(vUv + uTexelStep * 5.0) + sampleTile(vUv - uTexelStep * 5.0)) * 0.024442;
+      sum += (sampleTile(vUv + uTexelStep * 6.0) + sampleTile(vUv - uTexelStep * 6.0)) * 0.010839;
+      gl_FragColor = sum;
+    }
+  `;
+
+  const fsMobileSource = `
+    precision highp float;
+    varying vec2 vUv;
+
+    uniform sampler2D uSolidTex;
+    uniform sampler2D uBlur0;
+    uniform sampler2D uBlur1;
+    uniform sampler2D uBlur2;
+    uniform sampler2D uBlur3;
+    uniform sampler2D uBlur4;
+    uniform vec2 uRes;
+    uniform float uCenterY;
+    uniform float uPitchPx;
+    uniform float uHalfCapPx;
+    uniform float uScrollPx;
+
+    vec4 sampleBlurLevel(vec2 uv, float level) {
+      if (level <= 1.0) {
+        return mix(texture2D(uBlur0, uv), texture2D(uBlur1, uv), level);
+      } else if (level <= 2.0) {
+        return mix(texture2D(uBlur1, uv), texture2D(uBlur2, uv), level - 1.0);
+      } else if (level <= 3.0) {
+        return mix(texture2D(uBlur2, uv), texture2D(uBlur3, uv), level - 2.0);
+      }
+      return mix(texture2D(uBlur3, uv), texture2D(uBlur4, uv), clamp(level - 3.0, 0.0, 1.0));
+    }
+
+    void main() {
+      vec2 texUv = vec2(vUv.x, 1.0 - vUv.y);
+      vec4 solidCol = texture2D(uSolidTex, texUv);
+
+      float yPx = texUv.y * uRes.y;
+      float cyPx = uCenterY * uRes.y;
+      float dyPx = abs(yPx - cyPx);
+      float maxDist = max(cyPx, uRes.y - cyPx);
+      float normDist = clamp(dyPx / max(maxDist, 1.0), 0.0, 1.0);
+
+      // Infinite seamless upward loop for outline copies above & below center STORE
+      float shiftedY = yPx - cyPx + uPitchPx * 0.5 + uScrollPx;
+      float rowIdx = floor(shiftedY / max(uPitchPx, 1.0));
+      float tileV = fract(shiftedY / max(uPitchPx, 1.0));
+      vec2 tileUv = vec2(texUv.x, tileV);
+
+      // Whole-row center distance so outline letters NEVER slice in half or clash over solid STORE
+      float rowCenterY = cyPx + rowIdx * uPitchPx - uScrollPx;
+      float rowDyPx = abs(rowCenterY - cyPx);
+
+      // Photoshop-style symmetric Tilt-Shift / Field Blur increasing continuously toward top & bottom
+      float blurLevel = pow(smoothstep(0.06, 0.92, normDist), 1.08) * 4.0;
+      vec4 outlineBlurred = sampleBlurLevel(tileUv, blurLevel);
+
+      // Keep wide field-blurred yellow outlines luminous rather than thinning out prematurely
+      float bokehBoost = 1.0 + blurLevel * 0.34;
+      vec4 boosted = outlineBlurred * bokehBoost;
+      float maxA = max(boosted.a, 0.0001);
+      if (boosted.a > 1.0) {
+        boosted /= maxA;
+      }
+
+      // Smooth whole-row focal clearance around center solid STORE + smooth edge dissolve at top/bottom
+      float rowClear = smoothstep(uHalfCapPx * 2.25, uHalfCapPx * 3.15, rowDyPx);
+      float edgeFade = 1.0 - smoothstep(0.84, 1.0, normDist);
+      float opacity = mix(0.82, 0.60, normDist) * rowClear * edgeFade;
+
+      vec4 bg = boosted * opacity;
+      gl_FragColor = solidCol + bg * (1.0 - solidCol.a);
+    }
+  `;
+
   function compile(type, src) {
     const sh = gl.createShader(type);
     gl.shaderSource(sh, src);
@@ -1149,18 +1246,31 @@ function initLiquidStoreText() {
     return sh;
   }
 
-  const prog = gl.createProgram();
-  gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSource));
-  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSource));
-  gl.linkProgram(prog);
-  gl.useProgram(prog);
+  function linkProgram(fsSrc) {
+    const p = gl.createProgram();
+    gl.attachShader(p, compile(gl.VERTEX_SHADER, vsSource));
+    gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fsSrc));
+    gl.linkProgram(p);
+    return p;
+  }
+
+  const prog = linkProgram(fsSource);
+  const blurProg = linkProgram(fsBlurSource);
+  const mobileProg = linkProgram(fsMobileSource);
 
   const quadBuf = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+
   const aPosLoc = gl.getAttribLocation(prog, 'aPos');
-  gl.enableVertexAttribArray(aPosLoc);
-  gl.vertexAttribPointer(aPosLoc, 2, gl.FLOAT, false, 0, 0);
+  const aPosBlurLoc = gl.getAttribLocation(blurProg, 'aPos');
+  const aPosMobileLoc = gl.getAttribLocation(mobileProg, 'aPos');
+
+  function bindQuad(loc) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  }
 
   const uSolidLoc = gl.getUniformLocation(prog, 'uSolidTex');
   const uOutlineLoc = gl.getUniformLocation(prog, 'uOutlineTex');
@@ -1169,6 +1279,24 @@ function initLiquidStoreText() {
   const uSeedLoc = gl.getUniformLocation(prog, 'uSeed');
   const uPresenceLoc = gl.getUniformLocation(prog, 'uPresence');
   const uLobesLoc = gl.getUniformLocation(prog, 'uLobes');
+
+  const uBlurSrcLoc = gl.getUniformLocation(blurProg, 'uSrcTex');
+  const uBlurStepLoc = gl.getUniformLocation(blurProg, 'uTexelStep');
+  const uBlurWrapYLoc = gl.getUniformLocation(blurProg, 'uWrapY');
+
+  const uMobSolidLoc = gl.getUniformLocation(mobileProg, 'uSolidTex');
+  const uMobBlurLocs = [
+    gl.getUniformLocation(mobileProg, 'uBlur0'),
+    gl.getUniformLocation(mobileProg, 'uBlur1'),
+    gl.getUniformLocation(mobileProg, 'uBlur2'),
+    gl.getUniformLocation(mobileProg, 'uBlur3'),
+    gl.getUniformLocation(mobileProg, 'uBlur4')
+  ];
+  const uMobResLoc = gl.getUniformLocation(mobileProg, 'uRes');
+  const uMobCenterYLoc = gl.getUniformLocation(mobileProg, 'uCenterY');
+  const uMobPitchLoc = gl.getUniformLocation(mobileProg, 'uPitchPx');
+  const uMobHalfCapLoc = gl.getUniformLocation(mobileProg, 'uHalfCapPx');
+  const uMobScrollLoc = gl.getUniformLocation(mobileProg, 'uScrollPx');
 
   function makeTexture(unit) {
     const tex = gl.createTexture();
@@ -1183,29 +1311,83 @@ function initLiquidStoreText() {
 
   const solidTex = makeTexture(0);
   const outlineTex = makeTexture(1);
+  const blurTextures = [0, 1, 2, 3, 4].map(() => makeTexture(2));
+  const tempBlurTex = makeTexture(3);
+  const blurFbo = gl.createFramebuffer();
+
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+  gl.useProgram(prog);
   gl.uniform1i(uSolidLoc, 0);
   gl.uniform1i(uOutlineLoc, 1);
+
+  gl.useProgram(blurProg);
+  gl.uniform1i(uBlurSrcLoc, 0);
+
+  gl.useProgram(mobileProg);
+  gl.uniform1i(uMobSolidLoc, 0);
+  uMobBlurLocs.forEach((loc, idx) => gl.uniform1i(loc, idx + 1));
 
   const solidCanvas = document.createElement('canvas');
   const solidCtx = solidCanvas.getContext('2d');
   const outlineCanvas = document.createElement('canvas');
   const outlineCtx = outlineCanvas.getContext('2d');
+  const tileCanvas = document.createElement('canvas');
+  const tileCtx = tileCanvas.getContext('2d');
 
   let cssW = 1440;
   let cssH = 840;
   let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let isMobileMode = false;
+  let mobileCenterYNorm = 0.46;
+  let mobilePitchPx = 140;
+  let mobileHalfCapPx = 48;
+
+  function allocTexture(tex, w, h) {
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  }
+
+  function runGaussianPass(srcTex, dstTex, w, h, stepX, stepY, wrapY) {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, blurFbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, dstTex, 0);
+    gl.viewport(0, 0, w, h);
+    gl.disable(gl.BLEND);
+    gl.useProgram(blurProg);
+    bindQuad(aPosBlurLoc);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, srcTex);
+    gl.uniform2f(uBlurStepLoc, stepX, stepY);
+    gl.uniform1f(uBlurWrapYLoc, wrapY);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+
+  function buildMobileBlurPyramid(tileW, tileH, scaleDpr) {
+    allocTexture(tempBlurTex, tileW, tileH);
+    for (let i = 1; i < blurTextures.length; i++) {
+      allocTexture(blurTextures[i], tileW, tileH);
+    }
+
+    // Cascading 2-pass separable Gaussian blur (vertical wrap = seamless repeating rows)
+    const stepCssPx = [0.7, 1.5, 2.85, 4.75];
+    for (let i = 0; i < stepCssPx.length; i++) {
+      const step = stepCssPx[i] * scaleDpr;
+      runGaussianPass(blurTextures[i], tempBlurTex, tileW, tileH, step / tileW, 0, 0.0);
+      runGaussianPass(tempBlurTex, blurTextures[i + 1], tileW, tileH, 0, step / tileH, 1.0);
+    }
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
 
   function rebuildWordTextures() {
     const pw = Math.max(1, Math.round(cssW * dpr));
     const ph = Math.max(1, Math.round(cssH * dpr));
+    isMobileMode = cssW <= 768;
+
     canvas.width = pw;
     canvas.height = ph;
     solidCanvas.width = pw;
     solidCanvas.height = ph;
-    outlineCanvas.width = pw;
-    outlineCanvas.height = ph;
-    gl.viewport(0, 0, pw, ph);
 
     solidCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     solidCtx.clearRect(0, 0, cssW, cssH);
@@ -1213,37 +1395,73 @@ function initLiquidStoreText() {
     const testSize = 200;
     solidCtx.font = `700 ${testSize}px "Syncopate", sans-serif`;
     const measuredW = solidCtx.measureText('STORE').width || 800;
-    const targetW = cssW * (cssW < 768 ? 0.88 : 0.84);
+    const targetW = cssW * (isMobileMode ? 0.88 : 0.84);
     const fontSize = Math.min((targetW / measuredW) * testSize, cssH * 0.45);
 
     const cx = cssW * 0.5;
-    const cy = cssH * 0.51;
+    const cy = cssH * (isMobileMode ? mobileCenterYNorm : 0.51);
 
-    // 100% razor-sharp solid #feed01 yellow letters (zero muddy halo/glow bugs!)
+    // 100% razor-sharp solid #feed01 yellow letters
     solidCtx.font = `700 ${fontSize}px "Syncopate", sans-serif`;
     solidCtx.textAlign = 'center';
     solidCtx.textBaseline = 'middle';
     solidCtx.fillStyle = '#feed01';
     solidCtx.fillText('STORE', cx, cy);
 
-    // 100% razor-sharp #feed01 yellow outline letters
-    outlineCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    outlineCtx.clearRect(0, 0, cssW, cssH);
-    outlineCtx.font = `700 ${fontSize}px "Syncopate", sans-serif`;
-    outlineCtx.textAlign = 'center';
-    outlineCtx.textBaseline = 'middle';
-    outlineCtx.lineJoin = 'miter';
-    outlineCtx.lineWidth = Math.max(2.2, fontSize * 0.012);
-    outlineCtx.strokeStyle = '#feed01';
-    outlineCtx.strokeText('STORE', cx, cy);
-
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, solidTex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, solidCanvas);
 
-    gl.activeTexture(gl.TEXTURE1);
-    gl.bindTexture(gl.TEXTURE_2D, outlineTex);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, outlineCanvas);
+    if (isMobileMode) {
+      const m = solidCtx.measureText('STORE');
+      const capCssH =
+        m.actualBoundingBoxAscent && m.actualBoundingBoxDescent
+          ? m.actualBoundingBoxAscent + m.actualBoundingBoxDescent
+          : fontSize * 0.72;
+      const pitchCss = Math.max(36, Math.round(capCssH * 1.62));
+      const tileW = pw;
+      const tileH = Math.max(16, Math.round(pitchCss * dpr));
+
+      mobilePitchPx = tileH;
+      mobileHalfCapPx = capCssH * 0.5 * dpr;
+
+      tileCanvas.width = tileW;
+      tileCanvas.height = tileH;
+      tileCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      tileCtx.clearRect(0, 0, cssW, pitchCss);
+      tileCtx.font = `700 ${fontSize}px "Syncopate", sans-serif`;
+      tileCtx.textAlign = 'center';
+      tileCtx.textBaseline = 'middle';
+      tileCtx.lineJoin = 'miter';
+      tileCtx.lineWidth = Math.max(1.75, fontSize * 0.025);
+      tileCtx.strokeStyle = '#feed01';
+      tileCtx.strokeText('STORE', cx, pitchCss * 0.5);
+
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, blurTextures[0]);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tileCanvas);
+
+      buildMobileBlurPyramid(tileW, tileH, dpr);
+    } else {
+      // Desktop: full-canvas razor-sharp #feed01 yellow outline letters for liquid metaball reveal
+      outlineCanvas.width = pw;
+      outlineCanvas.height = ph;
+      outlineCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      outlineCtx.clearRect(0, 0, cssW, cssH);
+      outlineCtx.font = `700 ${fontSize}px "Syncopate", sans-serif`;
+      outlineCtx.textAlign = 'center';
+      outlineCtx.textBaseline = 'middle';
+      outlineCtx.lineJoin = 'miter';
+      outlineCtx.lineWidth = Math.max(2.2, fontSize * 0.012);
+      outlineCtx.strokeStyle = '#feed01';
+      outlineCtx.strokeText('STORE', cx, cy);
+
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, outlineTex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, outlineCanvas);
+    }
+
+    gl.viewport(0, 0, pw, ph);
   }
 
   function resize() {
@@ -1324,13 +1542,43 @@ function initLiquidStoreText() {
     pointerActive = false;
   });
 
+  const prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let prevNow = performance.now();
+  let mobileScrollPx = 0;
 
   function tick(now) {
     requestAnimationFrame(tick);
     const dt = Math.min((now - prevNow) / 1000, 0.05);
     prevNow = now;
     const tSec = now * 0.001;
+
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clearColor(0, 0, 0, 0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+
+    if (isMobileMode) {
+      if (!prefersReducedMotion) {
+        // Steady hypnotic upward infinity loop (~28 CSS px/sec)
+        mobileScrollPx = (mobileScrollPx + 28 * dpr * dt) % Math.max(mobilePitchPx, 1);
+      }
+
+      gl.useProgram(mobileProg);
+      bindQuad(aPosMobileLoc);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, solidTex);
+      for (let i = 0; i < blurTextures.length; i++) {
+        gl.activeTexture(gl.TEXTURE1 + i);
+        gl.bindTexture(gl.TEXTURE_2D, blurTextures[i]);
+      }
+      gl.uniform2f(uMobResLoc, canvas.width, canvas.height);
+      gl.uniform1f(uMobCenterYLoc, mobileCenterYNorm);
+      gl.uniform1f(uMobPitchLoc, mobilePitchPx);
+      gl.uniform1f(uMobHalfCapLoc, mobileHalfCapPx);
+      gl.uniform1f(uMobScrollLoc, mobileScrollPx);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      return;
+    }
 
     // Smooth fade-in & noticeably longer, viscous decay on leave
     const presEase = 1 - Math.exp(-(pointerActive ? 9.5 : 3.2) * dt);
@@ -1363,9 +1611,12 @@ function initLiquidStoreText() {
       }
     }
 
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT);
     gl.useProgram(prog);
+    bindQuad(aPosLoc);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, solidTex);
+    gl.activeTexture(gl.TEXTURE1);
+    gl.bindTexture(gl.TEXTURE_2D, outlineTex);
     gl.uniform2f(uResLoc, canvas.width, canvas.height);
     gl.uniform1f(uTimeLoc, tSec);
     gl.uniform1f(uSeedLoc, seedOffset);
