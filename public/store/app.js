@@ -1206,13 +1206,8 @@ function initLiquidStoreText() {
 
       // Infinite seamless upward loop for outline copies above & below center STORE
       float shiftedY = yPx - cyPx + uPitchPx * 0.5 + uScrollPx;
-      float rowIdx = floor(shiftedY / max(uPitchPx, 1.0));
       float tileV = fract(shiftedY / max(uPitchPx, 1.0));
       vec2 tileUv = vec2(texUv.x, tileV);
-
-      // Whole-row center distance so outline letters NEVER slice in half or clash over solid STORE
-      float rowCenterY = cyPx + rowIdx * uPitchPx - uScrollPx;
-      float rowDyPx = abs(rowCenterY - cyPx);
 
       // Photoshop-style symmetric Tilt-Shift / Field Blur increasing continuously toward top & bottom
       float blurLevel = pow(smoothstep(0.06, 0.92, normDist), 1.08) * 4.0;
@@ -1226,10 +1221,10 @@ function initLiquidStoreText() {
         boosted /= maxA;
       }
 
-      // Smooth whole-row focal clearance around center solid STORE + smooth edge dissolve at top/bottom
-      float rowClear = smoothstep(uHalfCapPx * 2.25, uHalfCapPx * 3.15, rowDyPx);
+      // Tight mask strictly across the solid center STORE band so scrolling outline rows stay packed with zero pulsing gap
+      float counterClear = smoothstep(uHalfCapPx * 0.96, uHalfCapPx * 1.12, dyPx);
       float edgeFade = 1.0 - smoothstep(0.84, 1.0, normDist);
-      float opacity = mix(0.82, 0.60, normDist) * rowClear * edgeFade;
+      float opacity = mix(0.84, 0.58, normDist) * counterClear * edgeFade;
 
       vec4 bg = boosted * opacity;
       gl_FragColor = solidCol + bg * (1.0 - solidCol.a);
@@ -1418,7 +1413,7 @@ function initLiquidStoreText() {
         m.actualBoundingBoxAscent && m.actualBoundingBoxDescent
           ? m.actualBoundingBoxAscent + m.actualBoundingBoxDescent
           : fontSize * 0.72;
-      const pitchCss = Math.max(36, Math.round(capCssH * 1.62));
+      const pitchCss = Math.max(28, Math.round(capCssH * 1.14));
       const tileW = pw;
       const tileH = Math.max(16, Math.round(pitchCss * dpr));
 
